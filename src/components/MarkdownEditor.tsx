@@ -44,6 +44,7 @@ import {
 } from "./linkEdit";
 import { unlinkButtonPlugin } from "./unlinkButtonPlugin";
 import { unlinkIcon } from "./unlinkIcon";
+import { frontmatterPlugin } from "./frontmatterPlugin";
 import { tableBreakPlugin } from "./tableBreakPlugin";
 import {
   toggleUnderlineCommand,
@@ -375,6 +376,8 @@ export default function MarkdownEditor({
     crepe.editor.use(scriptPlugin);
     // 表のセル内の改行を <br> として読み書きできるようにする
     crepe.editor.use(tableBreakPlugin);
+    // 先頭のフロントマター（--- で囲んだ YAML）をコードブロックとして読み書きできるようにする
+    crepe.editor.use(frontmatterPlugin);
     // カーソルがリンク上にあるとき、リンクの真上に解除ボタンを出す
     crepe.editor.use(unlinkButtonPlugin);
     crepeRef.current = crepe;

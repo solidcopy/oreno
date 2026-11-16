@@ -1,11 +1,13 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
+import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
+import type { Handler } from "mdast-util-to-hast";
 
 /**
  * rehypeSanitize の既定スキーマ（許可するタグ・属性の一覧）を複製し、
@@ -30,6 +32,50 @@ sanitizeSchema.attributes.span = [
   ...(sanitizeSchema.attributes.span ?? []),
   "className",
 ];
+// フロントマターの表示（下の frontmatterHandler）で付ける class 属性を許可する
+sanitizeSchema.attributes.div = [
+  ...(sanitizeSchema.attributes.div ?? []),
+  "className",
+];
+
+/**
+ * 先頭のフロントマター（構文木の yaml ノード）を HTML の構文木に変換する
+ * 編集モードのフロントマターのブロックと同じ見た目にするため、
+ * 見出し用の div と、YAML として色分けするコードブロックを並べる
+ * 見た目は globals.css の .markdown-body .frontmatter で付ける
+ */
+const frontmatterHandler: Handler = (state, node) => {
+  const result = {
+    type: "element" as const,
+    tagName: "div",
+    properties: { className: ["frontmatter"] },
+    children: [
+      {
+        type: "element" as const,
+        tagName: "div",
+        properties: { className: ["frontmatter-label"] },
+        children: [{ type: "text" as const, value: "フロントマター" }],
+      },
+      {
+        type: "element" as const,
+        tagName: "pre",
+        properties: {},
+        children: [
+          {
+            type: "element" as const,
+            tagName: "code",
+            properties: { className: ["language-yaml"] },
+            children: [
+              { type: "text" as const, value: (node as { value: string }).value },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  state.patch(node, result);
+  return result;
+};
 
 /**
  * マークダウン文字列を HTML 文字列に変換する
@@ -38,6 +84,7 @@ sanitizeSchema.attributes.span = [
  * 処理は左から右へ流れる
  *   remarkParse   : マークダウンの文字列を構文木（AST）に変換する
  *   remarkGfm     : GitHub Flavored Markdown（表、取り消し線など）を解釈できるようにする
+ *   remarkFrontmatter: 先頭の --- で囲んだ部分を、フロントマターとして解釈できるようにする
  *   remarkRehype  : マークダウンの構文木を HTML の構文木に変換する
  *   rehypeHighlight: コードブロックの中身を構文解析し、キーワードや文字列などの
  *                    トークンごとに class 属性（hljs-xxx）を付与する
@@ -60,7 +107,11 @@ export async function markdownToHtml(markdown: string): Promise<string> {
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(remarkFrontmatter)
+    .use(remarkRehype, {
+      allowDangerousHtml: true,
+      handlers: { yaml: frontmatterHandler },
+    })
     .use(rehypeRaw)
     .use(rehypeHighlight)
     .use(rehypeSanitize, sanitizeSchema)

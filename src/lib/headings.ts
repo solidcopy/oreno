@@ -1,4 +1,5 @@
 import { unified } from "unified";
+import remarkFrontmatter from "remark-frontmatter";
 import remarkParse from "remark-parse";
 
 /**
@@ -47,9 +48,11 @@ function collectHeadings(node: MdNode, result: Heading[]): void {
  * マークダウンから見出しを取り出し、文書の上から順に返す
  * コードブロックの中の「#」は見出しではないので、文字列ではなく
  * 構文木として解析して判別している
+ * 先頭のフロントマター（--- で囲んだ部分）は、見出しとして誤って解釈されないよう、
+ * フロントマターとして読み込んで対象から外している
  */
 export function extractHeadings(markdown: string): Heading[] {
-  const tree = unified().use(remarkParse).parse(markdown) as MdNode;
+  const tree = unified().use(remarkParse).use(remarkFrontmatter).parse(markdown) as MdNode;
   const result: Heading[] = [];
   collectHeadings(tree, result);
   return result;

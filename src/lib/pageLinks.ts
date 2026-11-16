@@ -1,4 +1,5 @@
 import type { Nodes } from "mdast";
+import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
@@ -18,9 +19,15 @@ export type ExtractedLink = {
 /**
  * Markdownの本文から、リンク先を持つ記法（リンク、画像、リンク定義）を出現順に取り出す
  * 本文中に直接書かれたHTML（<a href> など）は対象にしない
+ * 先頭のフロントマター（--- で囲んだ部分）の中は対象にしない
+ * 行番号などの位置は、フロントマターを含めたソース全体での位置になる
  */
 export function extractLinks(source: string): ExtractedLink[] {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(source);
+  const tree = unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkFrontmatter)
+    .parse(source);
 
   const links: ExtractedLink[] = [];
   function visit(node: Nodes) {

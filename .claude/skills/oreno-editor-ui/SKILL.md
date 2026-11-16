@@ -10,6 +10,7 @@ description: 文書編集UI(MarkdownEditor、DocumentPageなど)の機能仕様�
 - 下線・上付き・下付き、数式の無効化、表のセル内改行 → `references/text-decorations.md`
 - リンクの設定・解除、ヘッダーのページ移動の入力欄(候補のドロップダウンの仕様を含む) → `references/link.md`
 - 画像の挿入・変更 → `references/image.md`(候補のドロップダウンは `references/link.md` と共通の仕組みなので、あわせて読む)
+- 文書の先頭のフロントマター(`---` で囲んだ YAML)の入力・表示・保存 → `references/frontmatter.md`
 
 # 表示モードと編集モード
 

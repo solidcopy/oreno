@@ -14,6 +14,10 @@
   --foreground: #171717;
   --gray-alpha-100: rgba(0, 0, 0, 0.05);
   --gray-alpha-200: rgba(0, 0, 0, 0.15);
+  /* フロントマターのブロックの配色（通常のコードブロックと見分けるため緑がかった色にする） */
+  --frontmatter-background: #eef3f2;
+  --frontmatter-border: #c7d8d5;
+  --frontmatter-label: #2f6f6a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +26,9 @@
     --foreground: #ededed;
     --gray-alpha-100: rgba(255, 255, 255, 0.06);
     --gray-alpha-200: rgba(255, 255, 255, 0.15);
+    --frontmatter-background: #1f2b2b;
+    --frontmatter-border: #34504d;
+    --frontmatter-label: #6fbdb5;
   }
 }
 
@@ -388,4 +395,72 @@ html .milkdown .ProseMirror h6 {
   padding: 0.4em 0.8em;
   /* ブラウザ標準は中央揃え。編集モードに合わせて上揃えにする */
   vertical-align: top;
+}
+
+/*
+ * フロントマターのブロック（文書の先頭にある --- で囲んだ YAML）
+ * 通常のコードブロックと同じ作りで、色を変えて見分けられるようにしている
+ * 編集モードは .milkdown-frontmatter（frontmatterPlugin.ts が付けるクラス）、
+ * 表示モードは .markdown-body .frontmatter（markdown.ts が出力する HTML）が対象
+ * どちらも、ブロックの上部に「フロントマター」の固定文言を出す
+ * 言語は YAML 固定なので、編集モードの言語を選ぶドロップダウンは隠す
+ */
+html .milkdown .milkdown-frontmatter {
+  /* コードブロック本体（CodeMirror）の背景も、この変数を参照している */
+  --crepe-color-surface: var(--frontmatter-background);
+  border: 1px solid var(--frontmatter-border);
+  border-radius: 6px;
+}
+
+html .milkdown .milkdown-frontmatter .tools::before,
+.markdown-body .frontmatter-label {
+  content: "フロントマター";
+  color: var(--frontmatter-label);
+  font-family: var(--crepe-font-default);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/*
+ * .tools を含めているのは、Crepe の `.milkdown-code-block .tools .language-button`
+ * （display: flex）より詳細度を高くして、確実に勝つため
+ */
+html .milkdown .milkdown-frontmatter .tools .language-button,
+html .milkdown .milkdown-frontmatter .tools .language-picker {
+  display: none;
+}
+
+/*
+ * Crepe の「Please enter...」は、空のブロックにカーソルがあると出る案内で、
+ * 通常のコードブロックでは出さない仕組みがあるが、フロントマターは対象外のため、
+ * 「フロントマター」の文言と重なって出てしまう。ここで消す
+ */
+html .milkdown .milkdown-frontmatter.crepe-placeholder::before {
+  content: none;
+}
+
+/*
+ * 表示モード
+ * 編集モードのブロックの余白（上8px、左右20px、下20px）に合わせている
+ */
+.markdown-body .frontmatter {
+  background: var(--frontmatter-background);
+  border: 1px solid var(--frontmatter-border);
+  border-radius: 6px;
+  margin: 4px 0;
+  padding: 8px 20px 20px;
+}
+
+.markdown-body .frontmatter-label {
+  /* 編集モードの上部の行（言語ボタンと同じ高さ）に合わせる */
+  line-height: 24px;
+}
+
+.markdown-body .frontmatter pre {
+  background: transparent;
+  padding: 4px 0 0;
+  margin: 0;
+  /* 中身が空でも、編集モードと同じ1行ぶんの高さを確保する */
+  min-height: 1.5em;
 }
