@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { EditorView } from "@codemirror/view";
 import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import { keymapRef } from "@milkdown/crepe/feature/toolbar";
 import { commandsCtx, editorViewCtx } from "@milkdown/kit/core";
@@ -156,8 +157,13 @@ function disableShortcuts<K extends string>(
 type Props = {
   /** 編集中のページの slug。ドロップされた画像を、ページと同じフォルダに保存するために使う */
   slug: string[];
-  /** 編集を開始する時点でのマークダウン文字列 */
+  /** エディタを作る時点でのマークダウン文字列 */
   defaultValue: string;
+  /**
+   * true なら編集できない状態（表示モード）でエディタを作る
+   * エディタを作ったあとに変えても反映されないため、切り替えるときは key を変えて作り直すこと
+   */
+  readOnly?: boolean;
   /**
    * 編集によって内容が変わるたびに、変更後のマークダウン文字列を渡して呼ばれる
    * 日本語入力などの変換中（未確定）は呼ばれず、確定したあとに呼ばれる
@@ -203,6 +209,7 @@ export default function MarkdownEditor({
   ref,
   slug,
   defaultValue,
+  readOnly = false,
   onChange,
   onUnmount,
   onImageSaveFailed,
@@ -291,6 +298,12 @@ export default function MarkdownEditor({
         [CrepeFeature.ImageBlock]: false,
       },
       featureConfigs: {
+        // コードブロックの中身は、CodeMirror という別のエディタが表示している
+        // 読み取り専用のときは CodeMirror を editable: false にして、
+        // クリックしてもフォーカスが移らないようにする（カーソルが出ず、キー操作も効かない）
+        [CrepeFeature.CodeMirror]: {
+          extensions: readOnly ? [EditorView.editable.of(false)] : [],
+        },
         // スラッシュメニュー（行頭の＋アイコンで開くメニュー）の先頭に
         // 画像挿入モーダルを開く項目を足す
         [CrepeFeature.BlockEdit]: {
@@ -382,7 +395,10 @@ export default function MarkdownEditor({
     // 先頭のフロントマター（--- で囲んだ YAML）をコードブロックとして読み書きできるようにする
     crepe.editor.use(frontmatterPlugin);
     // カーソルがリンク上にあるとき、リンクの真上に解除ボタンを出す
-    crepe.editor.use(unlinkButtonPlugin);
+    if (!readOnly) crepe.editor.use(unlinkButtonPlugin);
+    // 読み取り専用にすると、入力できなくなるほか、Crepe のツールバーや
+    // ブロックのハンドルなどの編集用の UI も出なくなる
+    crepe.setReadonly(readOnly);
     crepeRef.current = crepe;
 
     // 文字修飾や要素挿入のショートカットを、変更または無効にする
@@ -487,7 +503,9 @@ export default function MarkdownEditor({
         }
       }
     };
-    containerRef.current.addEventListener("keydown", handleKeyDown);
+    if (!readOnly) {
+      containerRef.current.addEventListener("keydown", handleKeyDown);
+    }
 
     // ファイラーなどからドロップされた画像ファイルを、ページと同じフォルダに保存して、
     // ドロップした位置に画像として挿入する
@@ -531,9 +549,11 @@ export default function MarkdownEditor({
     };
     // ポインタの種類はドラッグがエディタに入った時点（dragenter）でも決まるため、
     // dragover と同じ処理を dragenter にも付ける
-    containerRef.current.addEventListener("dragenter", handleDragOver, true);
-    containerRef.current.addEventListener("dragover", handleDragOver, true);
-    containerRef.current.addEventListener("drop", handleDrop, true);
+    if (!readOnly) {
+      containerRef.current.addEventListener("dragenter", handleDragOver, true);
+      containerRef.current.addEventListener("dragover", handleDragOver, true);
+      containerRef.current.addEventListener("drop", handleDrop, true);
+    }
 
     let cancelled = false;
     // create() が終わって、内容を取り出せる状態になったかどうか
@@ -560,7 +580,9 @@ export default function MarkdownEditor({
       clearTimeout(settleTimer);
       settleTimer = setTimeout(() => observer.disconnect(), 300);
     });
-    observer.observe(container, { childList: true, subtree: true });
+    if (!readOnly) {
+      observer.observe(container, { childList: true, subtree: true });
+    }
 
     void crepe.create().then(() => {
       created = true;
@@ -577,7 +599,10 @@ export default function MarkdownEditor({
     return () => {
       cancelled = true;
       // Crepe を破棄する前に、その時点の内容を親に渡す
-      if (created) {
+      // 読み取り専用のときは渡さない
+      // エディタが取り出す内容は書式が整え直されていて元のファイルと異なることがあり、
+      // 渡すと閲覧しただけでファイルが書き換わってしまうため
+      if (created && !readOnly) {
         onUnmountRef.current?.(crepe.getMarkdown());
       }
       clearTimeout(settleTimer);
@@ -592,7 +617,7 @@ export default function MarkdownEditor({
       crepeRef.current = null;
       void crepe.destroy();
     };
-    // defaultValue は初回マウント時の初期値としてのみ使うので、
+    // defaultValue と readOnly は初回マウント時の値だけを使うので、
     // 依存配列には含めない（含めると入力のたびにエディタが作り直されてしまう）
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

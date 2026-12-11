@@ -12,7 +12,6 @@ import { notFound } from "next/navigation";
 import { resolveDocPath, getRootDirName, slugToUrlPath } from "@/lib/docPath";
 import { loadDocument } from "@/lib/document";
 import { listFolder } from "@/lib/folder";
-import { markdownToHtml } from "@/lib/markdown";
 import { loadProjectSettings } from "@/lib/projectSettings";
 import {
   isPageStarred,
@@ -65,7 +64,6 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
   await connection();
 
   const { exists, markdown } = await loadDocument(slug);
-  const html = exists ? await markdownToHtml(markdown) : "";
   const { projectName } = await loadProjectSettings();
   const starred = await isPageStarred(slugToUrlPath(slug));
   const mode = await loadMode();
@@ -82,7 +80,6 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
       rootDirName={getRootDirName()}
       projectName={projectName}
       initialMarkdown={markdown}
-      initialHtml={html}
       initialExists={exists}
       initialStarred={starred}
       initialMode={mode}

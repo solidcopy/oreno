@@ -32,7 +32,6 @@ import {
   prepareImageImport,
   type ImageImportContext,
 } from "@/lib/imageImport";
-import { markdownToHtml } from "@/lib/markdown";
 import {
   addViewHistory,
   renamePageInSettings,
@@ -49,18 +48,14 @@ import {
 } from "@/lib/userSettings";
 
 export type ActionResult = { ok: true } | { ok: false; message: string };
-export type SaveResult =
-  | { ok: true; html: string }
-  | { ok: false; message: string };
 
 /**
  * 指定した slug の文書をマークダウンとして保存（新規作成 or 上書き）する
- * 保存に成功した場合、表示モードにそのまま反映できるよう変換済みの HTML も返す
  */
 export async function saveDocument(
   slug: string[],
   markdown: string,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const filePath = resolveDocPath(slug);
   if (!filePath) {
     return { ok: false, message: "不正な保存先です。" };
@@ -80,8 +75,7 @@ export async function saveDocument(
   // これをしないと、次にこのURLへアクセスしたときに古い内容が表示されてしまう
   revalidatePath(slugToUrlPath(slug));
 
-  const html = await markdownToHtml(markdown);
-  return { ok: true, html };
+  return { ok: true };
 }
 
 /**

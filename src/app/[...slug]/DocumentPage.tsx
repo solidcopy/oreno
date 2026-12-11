@@ -6,7 +6,7 @@
  * Client Component の中でしか書けない
  *
  * page.tsx（Server Component）がサーバー側でファイルを読み込み、
- * このコンポーネントに初期値（initialMarkdown / initialHtml / initialExists）を
+ * このコンポーネントに初期値（initialMarkdown / initialExists など）を
  * props として渡してくる
  * ここから先の「表示⇄編集の切り替え」「保存」「削除」は
  * すべてブラウザ側の状態としてこのコンポーネントが管理する
@@ -30,18 +30,19 @@ import {
   setStarred,
   setShowSidebarSetting,
   setModeSetting,
-  type SaveResult,
+  type ActionResult,
 } from "../actions";
 import StarIcon from "@/components/StarIcon";
 import type { MarkdownEditorHandle } from "@/components/MarkdownEditor";
 
-// Milkdown のエディタ本体はブラウザの document に依存しているため、
+// Milkdown のエディタは、表示モード（読み取り専用）と編集モードの両方で使う
+// エディタ本体はブラウザの document に依存しているため、
 // サーバー上ではレンダリングできない（ssr: false）
 // next/dynamic を使うと、このコンポーネントが実際に画面に必要になったタイミングで
-// 初めて JavaScript を読み込むようになり、表示専用で開いたときの読み込み量も減らせる
+// 初めて JavaScript を読み込む
 const MarkdownEditor = dynamic(() => import("@/components/MarkdownEditor"), {
   ssr: false,
-  loading: () => <p className={styles.editorLoading}>エディタを読み込み中…</p>,
+  loading: () => <p className={styles.editorLoading}>読み込み中…</p>,
 });
 
 // 編集が止まってから保存を始めるまでの待ち時間
@@ -57,7 +58,6 @@ type Props = {
   rootDirName: string;
   projectName: string;
   initialMarkdown: string;
-  initialHtml: string;
   initialExists: boolean;
   initialStarred: boolean;
   // 保存済みのモード
@@ -72,7 +72,6 @@ export default function DocumentPage({
   rootDirName,
   projectName,
   initialMarkdown,
-  initialHtml,
   initialExists,
   initialStarred,
   initialMode,
@@ -103,7 +102,6 @@ export default function DocumentPage({
   // 「ページの新規作成」の仕様どおり、保存済みのモードに関わらず編集モードで開く
   const [mode, setMode] = useState<Mode>(initialExists ? initialMode : "edit");
   const [markdown, setMarkdown] = useState(initialMarkdown);
-  const [html, setHtml] = useState(initialHtml);
   const [exists, setExists] = useState(initialExists);
   // 削除中かどうか（削除中は削除ボタンの二重押しと、モードの切り替えを防ぐ）
   const [deleting, setDeleting] = useState(false);
@@ -115,8 +113,8 @@ export default function DocumentPage({
   // 参照だという点が useRef(null) を <div> に渡す使い方との違い
   const editorRef = useRef<MarkdownEditorHandle>(null);
 
-  // 保存や削除でファイルの状態（存在する/しない、中身）が変わるたびに
-  // MarkdownEditor を作り直したいので、key に使う値を用意する
+  // 削除でファイルの状態が変わったときに MarkdownEditor を作り直したいので、
+  // key に使う値を用意する（モードを切り替えたときも作り直すため、key にはモードも使う）
   // key が変わると React はコンポーネントを一度破棄して新しく作り直すため、
   // Milkdown のエディタが新しい初期値で作り直される
   const [editorInstanceKey, setEditorInstanceKey] = useState(0);
@@ -149,7 +147,7 @@ export default function DocumentPage({
   // useMemo は、markdown が変わったときだけ計算し直すためのフック
   const headings = useMemo(() => extractHeadings(markdown), [markdown]);
 
-  // 本文の領域（表示モードの HTML も編集モードのエディタもこの中にある）
+  // 本文の領域（エディタはこの中にある）
   const mainRef = useRef<HTMLDivElement>(null);
 
   // 目次の項目がクリックされたとき、index 番目の見出しの位置までスクロールする
@@ -208,7 +206,7 @@ export default function DocumentPage({
 
   // Server Action で文書を保存する
   // 通信の失敗などで Server Action 自体が呼べなかった場合も、失敗の結果として返す
-  async function requestSave(target: string): Promise<SaveResult> {
+  async function requestSave(target: string): Promise<ActionResult> {
     try {
       return await saveDocument(slug, target);
     } catch (e) {
@@ -241,7 +239,6 @@ export default function DocumentPage({
 
     savedMarkdownRef.current = target;
     setMarkdown(target);
-    setHtml(result.html);
     if (latestMarkdownRef.current === target) {
       setSaveStatus("saved");
     }
@@ -322,7 +319,6 @@ export default function DocumentPage({
     latestMarkdownRef.current = content;
     savedMarkdownRef.current = content;
     setMarkdown(content);
-    setHtml(result.html);
     existsRef.current = true;
     setExists(true);
     setMode(initialMode);
@@ -354,6 +350,9 @@ export default function DocumentPage({
   // 保存に失敗したときは、編集が失われないよう編集モードのままにする
   async function handleSwitchToView() {
     setError(null);
+    // onChange は編集から少し遅れて呼ばれるため、エディタから直接内容を取り出す
+    latestMarkdownRef.current =
+      editorRef.current?.getMarkdown() ?? latestMarkdownRef.current;
     if (!(await flushPendingEdit())) return;
     void changeMode("view");
   }
@@ -383,7 +382,6 @@ export default function DocumentPage({
     // 削除後は「このURLに対応するファイルが存在しない」状態になるので、
     // README.md の仕様どおり空の編集モードに戻す
     setMarkdown("");
-    setHtml("");
     setExists(false);
     existsRef.current = false;
     setEditorInstanceKey((key) => key + 1);
@@ -490,26 +488,18 @@ export default function DocumentPage({
             </button>
           )}
 
-          {mode === "view" ? (
-            <div
-              className={`markdown-body ${styles.content}`}
-              // rehype-sanitize で危険なタグ・属性は取り除いた上で変換した HTML なので、
-              // ここで dangerouslySetInnerHTML を使って直接埋め込んでいる
-              dangerouslySetInnerHTML={{ __html: html }}
+          <div className={styles.editorArea}>
+            <MarkdownEditor
+              key={`${editorInstanceKey}-${mode}`}
+              ref={editorRef}
+              slug={slug}
+              defaultValue={markdown}
+              readOnly={mode === "view"}
+              onChange={mode === "edit" ? handleEditorChange : undefined}
+              onUnmount={handleEditorUnmount}
+              onImageSaveFailed={() => showNotice("画像の保存に失敗しました。")}
             />
-          ) : (
-            <div className={styles.editorArea}>
-              <MarkdownEditor
-                key={editorInstanceKey}
-                ref={editorRef}
-                slug={slug}
-                defaultValue={markdown}
-                onChange={handleEditorChange}
-                onUnmount={handleEditorUnmount}
-                onImageSaveFailed={() => showNotice("画像の保存に失敗しました。")}
-              />
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
