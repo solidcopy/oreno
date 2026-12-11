@@ -7,15 +7,12 @@ import type { MilkdownPlugin } from "@milkdown/kit/ctx";
 import { defaultHandlers } from "mdast-util-to-markdown";
 import type { Handle } from "mdast-util-to-markdown";
 import type { RemarkPlugin } from "@milkdown/kit/transformer";
-import { hardbreakSchema } from "@milkdown/kit/preset/commonmark";
-import { TextSelection } from "@milkdown/kit/prose/state";
-import { $useKeymap } from "@milkdown/kit/utils";
 
 /**
  * 表のセル内の改行を Milkdown で扱えるようにするプラグイン群
  *
  * マークダウンの表はセル内に改行を書けないため、HTML の <br> として保存する
- * エディタ上では、Shift+Enter で入れる改行（hardbreak ノード）がこれに当たる
+ * エディタ上では、Enter や Shift+Enter で入れる改行（hardbreak ノード）がこれに当たる
  * 何もしないと、読み込み時に <br> が文字のまま見えてしまい、
  * 書き出し時には改行が空白に置き換わって失われる
  */
@@ -83,39 +80,7 @@ const breakStringifyHandler: MilkdownPlugin = (ctx) => () => {
   }));
 };
 
-/**
- * 表のセルの中で Shift+Enter を押したとき、常に改行を入れるショートカット
- *
- * Milkdown 標準の改行は、改行の直後にもう一度押すと、改行を段落に置き換える
- * 段落はセルに入れられないため、表が分割されたり、カーソルが表の外へ出たりする
- * そのためセルの中では標準より優先して、押した回数だけ改行を入れる
- * セルの外では false を返し、標準の処理に任せる
- */
-const tableBreakKeymap = $useKeymap("tableBreakKeymap", {
-  InsertTableBreak: {
-    shortcuts: "Shift-Enter",
-    priority: 100,
-    command: (ctx) => (state, dispatch) => {
-      const { selection } = state;
-      if (!(selection instanceof TextSelection)) return false;
-
-      // 段落の親（深さ -1）がセルかどうかで、セルの中にいるかを判定する
-      const parent = selection.$from.node(-1)?.type.name;
-      if (parent !== "table_cell" && parent !== "table_header") return false;
-
-      dispatch?.(
-        state.tr
-          .setMeta("hardbreak", true)
-          .replaceSelectionWith(hardbreakSchema.type(ctx).create())
-          .scrollIntoView(),
-      );
-      return true;
-    },
-  },
-});
-
 export const tableBreakPlugin: MilkdownPlugin[] = [
   remarkTableBreak,
   breakStringifyHandler,
-  tableBreakKeymap,
-].flat();
+];

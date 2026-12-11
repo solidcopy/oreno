@@ -46,6 +46,7 @@ import { unlinkButtonPlugin } from "./unlinkButtonPlugin";
 import { unlinkIcon } from "./unlinkIcon";
 import { frontmatterPlugin } from "./frontmatterPlugin";
 import { tableBreakPlugin } from "./tableBreakPlugin";
+import { lineBreakPlugin } from "./lineBreakPlugin";
 import {
   toggleUnderlineCommand,
   underlineKeymap,
@@ -376,6 +377,8 @@ export default function MarkdownEditor({
     crepe.editor.use(scriptPlugin);
     // 表のセル内の改行を <br> として読み書きできるようにする
     crepe.editor.use(tableBreakPlugin);
+    // Enter で段落内の改行、Shift+Enter で常に改行を入れる
+    crepe.editor.use(lineBreakPlugin);
     // 先頭のフロントマター（--- で囲んだ YAML）をコードブロックとして読み書きできるようにする
     crepe.editor.use(frontmatterPlugin);
     // カーソルがリンク上にあるとき、リンクの真上に解除ボタンを出す
@@ -405,7 +408,7 @@ export default function MarkdownEditor({
       disableShortcuts(ctx, orderedListKeymap, ["WrapInOrderedList"]);
       disableShortcuts(ctx, blockquoteKeymap, ["WrapInBlockquote"]);
       disableShortcuts(ctx, codeBlockKeymap, ["CreateCodeBlock"]);
-      // 改行（Shift+Enter）を受け付けない要素から表を外す
+      // 改行（Enter や Shift+Enter）を受け付けない要素から表を外す
       // Milkdown は標準で表とコードブロックの中への改行を拒否しているが、
       // 表のセル内の改行は <br> として扱うため、現在の一覧から表だけを取り除く
       ctx.update(hardbreakFilterNodes.key, (nodes) =>
