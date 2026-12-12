@@ -256,6 +256,22 @@ html .milkdown .ProseMirror p {
 }
 
 /*
+ * 箇条書きの点と連番の枠(.label-wrapper)は Crepe では高さ32px固定だが、
+ * 上の段落の指定により文字側の行は line-height 1.7em + 上下padding 0.75em = 2.45em になる
+ * 高さが合わず、点と連番が文字より少し上に見えるため、枠の高さを文字側の行に合わせる
+ */
+html .milkdown .milkdown-list-item-block li .label-wrapper,
+html .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  height: 2.45em;
+}
+
+html .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  box-sizing: border-box;
+  line-height: 1.7;
+  padding: 0.375em 0;
+}
+
+/*
  * コードブロックは Crepe のテーマではなく CodeMirror 本体が
  * 実行時に注入する `.cm-scroller { font-family: monospace }` で
  * フォントが決まっており、--crepe-font-code を参照しない。
