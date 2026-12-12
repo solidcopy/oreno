@@ -1,14 +1,3 @@
-/*
- * コードブロックの構文ハイライト配色（rehype-highlight が付与する
- * hljs-xxx クラスに対する色定義）を highlight.js 本体のテーマ CSS から
- * 読み込みます。@import はスタイルシートの先頭でしか使えないため、
- * このファイルの一番上に置いています。
- * ライト/ダークそれぞれ専用のテーマファイルを、下の :root の色変更と
- * 同じ prefers-color-scheme で出し分けています。
- */
-@import "highlight.js/styles/github.css" (prefers-color-scheme: light);
-@import "highlight.js/styles/github-dark.css" (prefers-color-scheme: dark);
-
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -81,12 +70,12 @@ a {
 /*
  * Milkdown（Crepe）のエディタは .milkdown スコープの CSS 変数
  * （--crepe-font-default など）で独自にフォントを決めており、body の
- * font-family を継承しません。表示モードと編集モードでフォントを揃えるため、
+ * font-family を継承しません。アプリの他の部分とフォントを揃えるため、
  * ここで変数を上書きします。
  * Crepe 自身のテーマ CSS（@milkdown/crepe/theme/frame.css）も同じ
  * .milkdown セレクタで同じ変数を定義していますが、そちらは
- * MarkdownEditor.tsx から動的 import されるチャンクとして「編集」を
- * 押した時点で読み込まれるため、globals.css より後に DOM へ挿入されます。
+ * MarkdownEditor.tsx から動的 import されるチャンクとして
+ * エディタを表示する時点で読み込まれるため、globals.css より後に DOM へ挿入されます。
  * 同じ詳細度だと後から挿入された方が勝ってしまうので、`html .milkdown` と
  * 詳細度を上げて読み込み順に関わらずこちらが確実に勝つようにしています。
  */
@@ -117,12 +106,7 @@ html .milkdown {
 html .milkdown .ProseMirror {
   flex: 1;
   min-height: 0;
-  /*
-   * Crepeは上に60pxの余白を取るが、表示モード(DocumentPage.module.cssの
-   * .content)は1.5rem
-   * 先頭の段落の余白(表示モードはmargin 0.75rem、編集モードはpadding 0.375rem)の
-   * 差を含めて、モードを切り替えても文書の表示位置が変わらないよう、上だけ揃える
-   */
+  /* Crepeは上に60pxの余白を取るが、広すぎるため狭める */
   padding-top: 1.875rem;
   /*
    * Crepeは左に120pxの余白を取る
@@ -135,8 +119,8 @@ html .milkdown .ProseMirror {
 /*
  * Crepe のデフォルト配色は常にライトモード固定（frame.css が
  * --crepe-color-background: #fff などを直接定義）で、OSがダークモードでも
- * 編集モードだけ白くなってしまう。表示モードと同じ配色トークンで
- * 上書きし、ダークモード時は編集モードもダークで統一する。
+ * 文書の領域だけ白くなってしまう。アプリの他の部分と同じ配色トークンで
+ * 上書きし、ダークモード時はダークで統一する。
  *
  * --crepe-color-surface と --crepe-color-outline は、もともとページ背景に
  * 薄く重ねる用途の半透明トークン（--gray-alpha-100/200）を流用していたため、
@@ -198,10 +182,8 @@ html .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="unlink"]:not(.
 }
 
 /*
- * 表示モードの見出し(.markdown-body h1〜h6)はブラウザ標準のサイズ・太さ
- * （em倍率2/1.5/1.17/1/0.83/0.67、太字）のまま使っている。Crepe側は
- * 独自の見出しスケールと通常太字(h6以外)を採用しており、見た目が
- * 揃わないので、表示モードと同じ倍率・太さに上書きする。
+ * Crepe は独自の見出しスケールと通常太字(h6以外)を採用しているが、
+ * ブラウザ標準のサイズ・太さ（em倍率2/1.5/1.17/1/0.83/0.67、太字）に上書きする
  */
 html .milkdown .ProseMirror h1,
 html .milkdown .ProseMirror h2,
@@ -213,11 +195,9 @@ html .milkdown .ProseMirror h6 {
 }
 
 /*
- * 見出しの余白と行の高さも表示モード(.markdown-body h1〜h6)に合わせる
- * 表示モードでは見出しと段落の余白(margin)が重なって大きい方だけになるが、
- * 編集モードの段落はmarginではなくpaddingなので重ならず足し算になる
- * そのため、段落のpadding(0.375rem)の分を見出しの余白から引いている
- * （見出しの上下で文書の行間がモードによって変わらないようにする）
+ * 見出しの余白と行の高さ
+ * 段落の余白はmarginではなくpaddingで、見出しのmarginと重ならず足し算になるため、
+ * 段落のpadding(0.375rem)の分を見出しの余白から引いている
  */
 html .milkdown .ProseMirror h1,
 html .milkdown .ProseMirror h2,
@@ -231,7 +211,7 @@ html .milkdown .ProseMirror h6 {
 }
 
 /*
- * 見出しが続くときは、見出し同士のmarginが編集モードでも重なるため、
+ * 見出しが続くときは見出し同士のmarginが重なるため、
  * 上で引いた分を戻す
  */
 html .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) {
@@ -263,24 +243,20 @@ html .milkdown .ProseMirror h6 {
 }
 
 /*
- * 表示モードの段落間隔(.markdown-body p: margin 0.75em)に対し、Crepe側は
- * reset.cssの.ProseMirror pでpadding: 4px 0のみを指定しており、段落間の
- * 余白が表示モードより狭い
+ * Crepe は reset.css の .ProseMirror p で padding: 4px 0 のみを指定しており、
+ * 段落間の余白が狭いため広げる
  * marginではなくpaddingを使っているのは、ProseMirrorではクリック位置に
  * カーソルを合わせる際の当たり判定が要素のボックス内に限られ、marginだと
  * 段落間をクリックしたときにカーソルが正しい段落へ入らなくなるため
- * そのためpaddingの仕組みは保ったまま、表示モードと同じ間隔になる値へ
- * 変更する（paddingは隣接する上下の段落で足し合わさるため、目標の半分の
- * 0.375emにする）
+ * paddingは隣接する上下の段落で足し合わさるため、段落の間隔は0.75emになる
  */
 html .milkdown .ProseMirror p {
   padding: 0.375em 0;
-  /* 行間も表示モード(.markdown-body p)と同じにする */
   line-height: 1.7;
 }
 
 /*
- * 編集モードのコードブロックは Crepe のテーマではなく CodeMirror 本体が
+ * コードブロックは Crepe のテーマではなく CodeMirror 本体が
  * 実行時に注入する `.cm-scroller { font-family: monospace }` で
  * フォントが決まっており、--crepe-font-code を参照しない。
  * そのため個別に上書きする。詳細度(0,3,1)は CodeMirror 本体の
@@ -291,34 +267,31 @@ html .milkdown .milkdown-code-block .cm-scroller {
 }
 
 /*
- * 以下は、マークダウンから変換した HTML を表示するための最低限のスタイルです。
- * このクラスは DocumentPage.tsx の表示モード（dangerouslySetInnerHTML で
- * 描画する div）に付けています。CSS Modules ではなくここに書いているのは、
- * 中身の見出しや段落は React が生成したものではなく、rehype-stringify が
- * 出力した生の HTML 文字列だからです（CSS Modules のクラス名付け替えの
- * 対象にならないため、グローバル CSS で直接タグに当てる必要があります）。
+ * 表示モード（contenteditable="false"）では、コードブロックの言語は変更できない
+ * 変更できるように見えないよう、言語名の横の「V」のマークを消し、
+ * マウスカーソルを当てても反応しないようにする（言語名は表示する）
  */
-.markdown-body h1,
-.markdown-body h2,
-.markdown-body h3,
-.markdown-body h4,
-.markdown-body h5,
-.markdown-body h6 {
-  margin: 1.5em 0 0.5em;
-  line-height: 1.3;
+html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .language-button {
+  pointer-events: none;
+}
+
+html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .language-button .expand-icon {
+  display: none;
+}
+
+/*
+ * 表示モードでは、コードブロックの現在行を強調しない
+ * 現在行の強調はフォーカスがなくても出るため、背景色を打ち消す
+ */
+html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .cm-activeLine,
+html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .cm-activeLineGutter {
+  background: transparent;
 }
 
 /*
  * サイドバーの目次から見出しへスクロールしたとき、固定されたヘッダー
  * （高さ4rem）に見出しが隠れないよう、その分の余白をあけて止める
- * 編集モードの見出しも同じ目次の対象なので、あわせて指定する
  */
-.markdown-body h1,
-.markdown-body h2,
-.markdown-body h3,
-.markdown-body h4,
-.markdown-body h5,
-.markdown-body h6,
 html .milkdown .ProseMirror h1,
 html .milkdown .ProseMirror h2,
 html .milkdown .ProseMirror h3,
@@ -328,82 +301,12 @@ html .milkdown .ProseMirror h6 {
   scroll-margin-top: 5rem;
 }
 
-.markdown-body p,
-.markdown-body ul,
-.markdown-body ol,
-.markdown-body blockquote {
-  margin: 0.75em 0;
-  line-height: 1.7;
-}
-
-.markdown-body ul,
-.markdown-body ol {
-  padding-left: 1.5em;
-}
-
-.markdown-body blockquote {
-  border-left: 3px solid var(--gray-alpha-200);
-  padding-left: 1em;
-  color: var(--foreground);
-  opacity: 0.85;
-}
-
-.markdown-body pre {
-  background: var(--gray-alpha-100);
-  padding: 1em;
-  border-radius: 6px;
-  overflow-x: auto;
-  margin: 0.75em 0;
-}
-
-.markdown-body code {
-  font-family: var(--font-plemol-jp), ui-monospace, monospace;
-  font-size: 0.9em;
-}
-
-/*
- * highlight.js のテーマ CSS は色だけでなく、コードブロック自身にも
- * padding・背景・スクロールを持たせる前提で書かれています。
- * このアプリでは箱としての見た目（背景・padding・角丸・横スクロール）は
- * 上の .markdown-body pre 側で既に用意しているので、ここでは二重に
- * ならないよう打ち消し、色付け（.hljs-* のテキスト色）だけを活かします。
- */
-.markdown-body pre code.hljs {
-  display: inline;
-  padding: 0;
-  background: transparent;
-}
-
-/*
- * 上の全体指定 a { text-decoration: none } はヘッダーなどのUI用リンクのための
- * もので、そのままだと本文中のリンクにも下線が付かない
- * 編集モードのリンクには下線があるため、表示モードの本文中のリンクも
- * 下線を付けて揃える
- */
-.markdown-body a {
-  text-decoration: underline;
-}
-
-.markdown-body table {
-  border-collapse: collapse;
-  margin: 0.75em 0;
-}
-
-.markdown-body th,
-.markdown-body td {
-  border: 1px solid var(--gray-alpha-200);
-  padding: 0.4em 0.8em;
-  /* ブラウザ標準は中央揃え。編集モードに合わせて上揃えにする */
-  vertical-align: top;
-}
-
 /*
  * フロントマターのブロック（文書の先頭にある --- で囲んだ YAML）
  * 通常のコードブロックと同じ作りで、色を変えて見分けられるようにしている
- * 編集モードは .milkdown-frontmatter（frontmatterPlugin.ts が付けるクラス）、
- * 表示モードは .markdown-body .frontmatter（markdown.ts が出力する HTML）が対象
- * どちらも、ブロックの上部に「フロントマター」の固定文言を出す
- * 言語は YAML 固定なので、編集モードの言語を選ぶドロップダウンは隠す
+ * 対象は .milkdown-frontmatter（frontmatterPlugin.ts が付けるクラス）
+ * ブロックの上部に「フロントマター」の固定文言を出す
+ * 言語は YAML 固定なので、言語を選ぶドロップダウンは隠す
  */
 html .milkdown .milkdown-frontmatter {
   /* コードブロック本体（CodeMirror）の背景も、この変数を参照している */
@@ -412,8 +315,7 @@ html .milkdown .milkdown-frontmatter {
   border-radius: 6px;
 }
 
-html .milkdown .milkdown-frontmatter .tools::before,
-.markdown-body .frontmatter-label {
+html .milkdown .milkdown-frontmatter .tools::before {
   content: "フロントマター";
   color: var(--frontmatter-label);
   font-family: var(--crepe-font-default);
@@ -438,29 +340,4 @@ html .milkdown .milkdown-frontmatter .tools .language-picker {
  */
 html .milkdown .milkdown-frontmatter.crepe-placeholder::before {
   content: none;
-}
-
-/*
- * 表示モード
- * 編集モードのブロックの余白（上8px、左右20px、下20px）に合わせている
- */
-.markdown-body .frontmatter {
-  background: var(--frontmatter-background);
-  border: 1px solid var(--frontmatter-border);
-  border-radius: 6px;
-  margin: 4px 0;
-  padding: 8px 20px 20px;
-}
-
-.markdown-body .frontmatter-label {
-  /* 編集モードの上部の行（言語ボタンと同じ高さ）に合わせる */
-  line-height: 24px;
-}
-
-.markdown-body .frontmatter pre {
-  background: transparent;
-  padding: 4px 0 0;
-  margin: 0;
-  /* 中身が空でも、編集モードと同じ1行ぶんの高さを確保する */
-  min-height: 1.5em;
 }
