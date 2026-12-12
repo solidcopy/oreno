@@ -272,6 +272,14 @@ html .milkdown .milkdown-list-item-block li .label-wrapper .label {
 }
 
 /*
+ * 引用の縦線(::before、幅4px)と文字の間は Crepe では36px(padding-left 40px)で広すぎるため、
+ * 半分の18px(padding-left 22px)に狭める
+ */
+html .milkdown .ProseMirror blockquote {
+  padding-left: 22px;
+}
+
+/*
  * コードブロックは Crepe のテーマではなく CodeMirror 本体が
  * 実行時に注入する `.cm-scroller { font-family: monospace }` で
  * フォントが決まっており、--crepe-font-code を参照しない。
