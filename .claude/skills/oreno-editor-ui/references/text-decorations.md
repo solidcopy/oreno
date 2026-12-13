@@ -29,7 +29,7 @@ Milkdown(Crepe)が標準で持つ数式(LaTeX)の機能は無効にしている�
 
 - セル内ではEnterまたはShift+Enterで改行する(キーの詳しい挙動は次節)
 - 表のセル結合には対応していない(GFMの表の範囲で扱う)
-- 実装は `src/components/tableBreakPlugin.ts`。読み込み時にセル内の `<br>` `<br/>` `<br />` を改行ノードへ変換し、書き出し時にセル内の改行を `<br>` にする。セルの外の改行は標準の処理のまま
+- 実装は `src/components/brTagPlugin.ts`。読み込み時にセル内の `<br>` `<br/>` `<br />` を改行ノードへ変換し、書き出し時にセル内の改行を `<br>` にする。セルの外の改行は標準の処理のまま(段落末尾の改行だけは別で、同じ `<br>` として保存する。詳細は SKILL.md を参照)
 - Milkdown標準の `remark-preserve-empty-line` が `<br>` をすべて取り除くため、読み込みの変換はremarkプラグインの並びの先頭に差し込んでいる(後ろだと `<br>` が消え、保存し直したときにファイルからも失われる)
 - Milkdown標準では表の中に改行を入れられないため、`MarkdownEditor.tsx` で `hardbreakFilterNodes` からtableを外している(コードブロックは従来どおり不可)
 # EnterとShift+Enter

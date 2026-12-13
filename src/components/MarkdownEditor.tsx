@@ -46,7 +46,7 @@ import {
 import { unlinkButtonPlugin } from "./unlinkButtonPlugin";
 import { unlinkIcon } from "./unlinkIcon";
 import { frontmatterPlugin } from "./frontmatterPlugin";
-import { tableBreakPlugin } from "./tableBreakPlugin";
+import { brTagPlugin } from "./brTagPlugin";
 import { lineBreakPlugin } from "./lineBreakPlugin";
 import {
   toggleUnderlineCommand,
@@ -389,7 +389,7 @@ export default function MarkdownEditor({
     // 上付き・下付きのマーク・コマンドを追加する
     crepe.editor.use(scriptPlugin);
     // 表のセル内の改行を <br> として読み書きできるようにする
-    crepe.editor.use(tableBreakPlugin);
+    crepe.editor.use(brTagPlugin);
     // Enter で段落内の改行、Shift+Enter で常に改行を入れる
     crepe.editor.use(lineBreakPlugin);
     // 先頭のフロントマター（--- で囲んだ YAML）をコードブロックとして読み書きできるようにする
