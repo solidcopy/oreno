@@ -304,11 +304,13 @@ html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .langu
 }
 
 /*
- * 表示モードでは、コードブロックの現在行を強調しない
- * 現在行の強調はフォーカスがなくても出るため、背景色を打ち消す
+ * コードブロックの現在行は、そのコードブロックにカーソルがあるときだけ強調する
+ * CodeMirror の現在行の強調はフォーカスがなくても出るため、
+ * フォーカスのないエディタ(.cm-focused が付いていないもの)では背景色を打ち消す
+ * 表示モードのコードブロックはフォーカスを受けないので、ここでまとめて強調されなくなる
  */
-html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .cm-activeLine,
-html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .cm-activeLineGutter {
+html .milkdown .milkdown-code-block .cm-editor:not(.cm-focused) .cm-activeLine,
+html .milkdown .milkdown-code-block .cm-editor:not(.cm-focused) .cm-activeLineGutter {
   background: transparent;
 }
 
