@@ -299,8 +299,13 @@ html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .langu
   pointer-events: none;
 }
 
+/*
+ * display: none ではなく visibility: hidden で消すのは、場所を残すため
+ * Crepe ではアイコン(高さ18px)が文字の行(16px)より高く、アイコンの場所がなくなると
+ * ボタンの高さが2px縮み、編集モードとの切り替えでコードの位置がずれてしまう
+ */
 html .milkdown .ProseMirror[contenteditable="false"] .milkdown-code-block .language-button .expand-icon {
-  display: none;
+  visibility: hidden;
 }
 
 /*
