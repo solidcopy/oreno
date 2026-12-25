@@ -87,12 +87,10 @@ const scriptStringifyHandlers: MilkdownPlugin = (ctx) => () => {
  * 上付きのマーク
  * 上付きと下付きは同時に付けられないよう、excludes で互いを排他にしている
  * （片方を付けると、もう片方は外れる）
- * inclusive を false にしているため、マークの末尾に続けて入力した文字には
- * マークが付かない（上付きの直後を、修飾なしの文字として入力できる）
+ * inclusive は指定しない（false にすると仮想カーソルのプラグインが警告を出す）
  */
 export const superscriptSchema = $markSchema("superscript", () => ({
   excludes: "superscript subscript",
-  inclusive: false,
   parseDOM: [{ tag: "sup" }],
   toDOM: () => ["sup"],
   parseMarkdown: {
@@ -114,7 +112,6 @@ export const superscriptSchema = $markSchema("superscript", () => ({
 /** 下付きのマーク */
 export const subscriptSchema = $markSchema("subscript", () => ({
   excludes: "superscript subscript",
-  inclusive: false,
   parseDOM: [{ tag: "sub" }],
   toDOM: () => ["sub"],
   parseMarkdown: {
