@@ -48,6 +48,7 @@ import { unlinkIcon } from "./unlinkIcon";
 import { frontmatterPlugin } from "./frontmatterPlugin";
 import { brTagPlugin } from "./brTagPlugin";
 import { lineBreakPlugin } from "./lineBreakPlugin";
+import { plainTextCopyPlugin } from "./plainTextCopyPlugin";
 import {
   toggleUnderlineCommand,
   underlineKeymap,
@@ -394,6 +395,8 @@ export default function MarkdownEditor({
     crepe.editor.use(lineBreakPlugin);
     // 先頭のフロントマター（--- で囲んだ YAML）をコードブロックとして読み書きできるようにする
     crepe.editor.use(frontmatterPlugin);
+    // コピーをプレーンテキストにする
+    crepe.editor.use(plainTextCopyPlugin);
     // カーソルがリンク上にあるとき、リンクの真上に解除ボタンを出す
     if (!readOnly) crepe.editor.use(unlinkButtonPlugin);
     // 読み取り専用にすると、入力できなくなるほか、Crepe のツールバーや
