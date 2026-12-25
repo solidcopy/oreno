@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 // request.signal が通知され、調査を途中でやめられる
 export async function GET(request: Request) {
   try {
-    const orphanedPages = await findOrphanedPages(request.signal);
-    return Response.json({ orphanedPages });
+    const result = await findOrphanedPages(request.signal);
+    return Response.json(result);
   } catch (error) {
     // 中断されたときは、返す相手がいないので中身のない応答にする
     if (request.signal.aborted) {

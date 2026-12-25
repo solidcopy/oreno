@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolveDocPath } from "@/lib/docPath";
 import { extractLinks, resolveLinkTarget } from "@/lib/pageLinks";
-import { walkPages } from "@/lib/walkPages";
+import { walkImages, walkPages } from "@/lib/walkPages";
 
 /**
  * /index から出発してリンクを辿ってもたどり着けないページ（孤立ページ）を探すモジュール
@@ -23,17 +23,36 @@ export type OrphanedPage = {
 };
 
 /**
- * 文書ルート以下のページのうち孤立しているものを、見付けた順に返す
+ * 孤立ページチェックの結果
+ */
+export type OrphanedCheckResult = {
+  orphanedPages: OrphanedPage[];
+  // どのページからも参照されていない画像のパス（例: "/img/old.png"）
+  orphanedImages: string[];
+};
+
+/**
+ * 文書ルート以下のページのうち孤立しているものと、どのページからも参照されていない画像を、
+ * 見付けた順に返す
+ * 画像は、孤立ページからの参照も「参照されている」として扱う
  * signal が中断されたら、次のページに進む前に例外を投げて調査をやめる
  */
 export async function findOrphanedPages(
   signal: AbortSignal,
-): Promise<OrphanedPage[]> {
+): Promise<OrphanedCheckResult> {
   const pages: string[][] = [];
   for await (const slug of walkPages([], signal)) {
     pages.push(slug);
   }
   // リンクの行き先がページかどうかを調べるための、ページのパスの集合
+  // いずれかのページから参照されているファイルのパスの集合（画像の判定に使う）
+  const referenced = new Set<string>();
+  function collectReferences(slug: string[], source: string) {
+    for (const { url } of extractLinks(source)) {
+      const target = resolveLinkTarget(slug.slice(0, -1), url);
+      if (Array.isArray(target)) referenced.add(target.join("/"));
+    }
+  }
   const pageKeys = new Set(pages.map((slug) => slug.join("/")));
 
   // /index から出発して、リンクを辿れたページ
@@ -53,6 +72,7 @@ export async function findOrphanedPages(
     signal.throwIfAborted();
     const slug = queue[i];
     const source = await readSource(slug);
+    collectReferences(slug, source);
 
     for (const { url } of extractLinks(source)) {
       const target = resolveLinkTarget(slug.slice(0, -1), url);
@@ -69,12 +89,24 @@ export async function findOrphanedPages(
   for (const slug of pages) {
     if (reached.has(slug.join("/"))) continue;
     signal.throwIfAborted();
+    const source = await readSource(slug);
+    collectReferences(slug, source);
     orphanedPages.push({
       pagePath: "/" + slug.join("/"),
-      lines: firstLines(await readSource(slug)),
+      lines: firstLines(source),
     });
   }
-  return orphanedPages;
+
+  const orphanedImages: string[] = [];
+  for await (const slug of walkImages([], signal)) {
+    const key = slug.join("/");
+    // ブラウザが自動で読み込むので、参照されていなくても孤立画像にしない
+    if (key === "favicon.ico") continue;
+    if (!referenced.has(key)) {
+      orphanedImages.push("/" + key);
+    }
+  }
+  return { orphanedPages, orphanedImages };
 }
 
 async function readSource(slug: string[]): Promise<string> {

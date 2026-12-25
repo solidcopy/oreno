@@ -114,6 +114,19 @@
   overflow-x: auto;
 }
 
+/* 画像のプレビュー領域。幅は先頭行の表示と同じ（カードの内側いっぱい）
+   container-type で、子の画像が領域の幅を cqw（領域の幅の1%）で参照できるようにする */
+.imagePreview {
+  container-type: inline-size;
+}
+
+/* 大きな画像は、プレビュー領域の幅の3分の2を幅・高さの上限として縮小する（縦横比は保つ） */
+.image {
+  display: block;
+  max-width: calc(100cqw * 2 / 3);
+  max-height: calc(100cqw * 2 / 3);
+}
+
 .row {
   display: flex;
 }

@@ -11,7 +11,10 @@ import { useSavedToggle } from "@/app/[...slug]/useSavedToggle";
 import { setShowSidebarSetting } from "@/app/actions";
 import type { SidebarData } from "@/lib/userSettings";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
-import type { OrphanedPage } from "@/lib/orphanedPagesCheck";
+import type {
+  OrphanedCheckResult,
+  OrphanedPage,
+} from "@/lib/orphanedPagesCheck";
 
 type Props = {
   rootDirName: string;
@@ -23,7 +26,7 @@ type Props = {
 // checking: チェック中、done: 完了（結果は orphanedPages）、failed: チェックに失敗した
 type CheckState =
   | { status: "checking" }
-  | { status: "done"; orphanedPages: OrphanedPage[] }
+  | ({ status: "done" } & OrphanedCheckResult)
   | { status: "failed" };
 
 export default function OrphanedPagesCheckPage({
@@ -53,10 +56,8 @@ export default function OrphanedPagesCheckPage({
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(String(response.status));
-        const { orphanedPages } = (await response.json()) as {
-          orphanedPages: OrphanedPage[];
-        };
-        setCheck({ status: "done", orphanedPages });
+        const result = (await response.json()) as OrphanedCheckResult;
+        setCheck({ status: "done", ...result });
       } catch {
         // 中断した場合は、画面がもう無いので何もしない
         if (controller.signal.aborted) return;
@@ -112,7 +113,9 @@ export default function OrphanedPagesCheckPage({
               <p className={frame.error}>チェックに失敗しました。</p>
             )}
 
-            {check.status === "done" && check.orphanedPages.length === 0 && (
+            {check.status === "done" &&
+              check.orphanedPages.length === 0 &&
+              check.orphanedImages.length === 0 && (
               <div className={result.status} role="status">
                 <svg
                   className={result.okIcon}
@@ -135,17 +138,34 @@ export default function OrphanedPagesCheckPage({
               </div>
             )}
 
-            {check.status === "done" && check.orphanedPages.length > 0 && (
+            {check.status === "done" &&
+              (check.orphanedPages.length > 0 ||
+                check.orphanedImages.length > 0) && (
               <>
                 <p className={result.summary}>
-                  チェック完了: {check.orphanedPages.length}件の孤立ページが見付かりました
+                  チェック完了: {check.orphanedPages.length}件の孤立ページと
+                  {check.orphanedImages.length}件の未参照の画像が見付かりました
                 </p>
-                {check.orphanedPages.map((orphanedPage) => (
-                  <OrphanedPageCard
-                    key={orphanedPage.pagePath}
-                    orphanedPage={orphanedPage}
-                  />
-                ))}
+                {/* ページと画像を混ぜて、パスの昇順に並べる */}
+                {[
+                  ...check.orphanedPages.map((orphanedPage) => ({
+                    path: orphanedPage.pagePath,
+                    card: (
+                      <OrphanedPageCard
+                        key={orphanedPage.pagePath}
+                        orphanedPage={orphanedPage}
+                      />
+                    ),
+                  })),
+                  ...check.orphanedImages.map((imagePath) => ({
+                    path: imagePath,
+                    card: (
+                      <OrphanedImageCard key={imagePath} imagePath={imagePath} />
+                    ),
+                  })),
+                ]
+                  .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+                  .map((item) => item.card)}
               </>
             )}
           </div>
@@ -176,6 +196,27 @@ function OrphanedPageCard({ orphanedPage }: { orphanedPage: OrphanedPage }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// どこからも参照されていない画像1件分のカード
+// 画像ファイルへのリンクと、縮小した画像を見せる
+// 画像のURLは、文書ルート以下のファイルをそのまま返す仕組みに任せている
+function OrphanedImageCard({ imagePath }: { imagePath: string }) {
+  const url = encodeUrlPath(imagePath);
+
+  return (
+    <div className={result.card}>
+      {/* 画像ファイルは、通常のページ移動の対象ではないので、next/link ではなく a を使う */}
+      <a href={url} className={result.pageLink}>
+        {imagePath}
+      </a>
+      <div className={result.imagePreview}>
+        {/* 大きな画像はCSSで縮小するので、next/image による最適化は使わない */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={imagePath} className={result.image} />
+      </div>
     </div>
   );
 }
