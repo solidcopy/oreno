@@ -146,10 +146,20 @@
   visibility: hidden;
 }
 
-.item:hover .tip,
 .link:focus-visible + .tip {
   opacity: 1;
   visibility: visible;
+}
+
+/* マウスホバーしてから1秒後に表示する
+   遅延は表示するときだけにかけ、ホバーを外したときは即座に消す
+   visibility は遅延が過ぎるまで hidden のままにして、opacity とそろえて切り替える */
+.item:hover .tip {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0s 1s,
+    visibility 0s 1s;
 }
 
 /* 「(以下略)」
