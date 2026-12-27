@@ -13,7 +13,7 @@ export type SaveStatus = "idle" | "saved" | "saving" | "failed" | "new";
 
 /**
  * 全画面共通のヘッダー
- * 左から、サイドバーのオンオフボタン、ルートへのリンク、画面の名前（pageTitle）、
+ * 左から、サイドバーのオンオフボタン、ルートへのリンク、画面の名前（pageTitle。省略可）、
  * 保存の状態（saveStatus）、ページ移動の入力欄（中央）、画面ごとのボタン（actions）、
  * アプリメニューの順に並べる
  *
@@ -34,9 +34,10 @@ export default function Header({
   rootDirName: string;
   sidebarVisible: boolean;
   onToggleSidebar: () => void;
-  // ルートへのリンクの右に表示する、画面の名前やパス
-  pageTitle: string;
-  // 文書の保存の状態（pageTitle の右に表示する）
+  // ルートへのリンクの右に表示する画面の名前
+  // 文書の画面は、パスがブラウザのURL欄で分かるので省略する
+  pageTitle?: string;
+  // 文書の保存の状態（pageTitle の右、pageTitle がなければルートへのリンクの右に表示する）
   // 保存の状態がない画面では省略する
   saveStatus?: SaveStatus;
   // saveStatus が "new" のとき、（新規）の右に出す「保存」「キャンセル」ボタンの操作
@@ -63,7 +64,7 @@ export default function Header({
       <Link href="/index" className={styles.rootLink}>
         {rootLinkText}
       </Link>
-      <span>{pageTitle}</span>
+      {pageTitle && <span>{pageTitle}</span>}
       {saveStatus === "saving" && (
         <span className={styles.saveStatusSaving}>（保存中...）</span>
       )}

@@ -396,7 +396,6 @@ export default function DocumentPage({
         rootDirName={rootDirName}
         sidebarVisible={sidebarVisible}
         onToggleSidebar={handleToggleSidebar}
-        pageTitle={`/${slug.join("/")}`}
         saveStatus={exists ? saveStatus : "new"}
         newPageActions={{
           onSave: handleCreate,
