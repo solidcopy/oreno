@@ -361,7 +361,8 @@ html .milkdown .milkdown-code-block .cm-editor:not(.cm-focused) .cm-activeLineGu
 
 /*
  * サイドバーの目次から見出しへスクロールしたとき、固定されたヘッダー
- * （高さ4rem）に見出しが隠れないよう、その分の余白をあけて止める
+ * （高さ --header-height。スマホでは2段）に見出しが隠れないよう、
+ * その分と1remの余白をあけて止める
  */
 html .milkdown .ProseMirror h1,
 html .milkdown .ProseMirror h2,
@@ -369,7 +370,7 @@ html .milkdown .ProseMirror h3,
 html .milkdown .ProseMirror h4,
 html .milkdown .ProseMirror h5,
 html .milkdown .ProseMirror h6 {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 /*
