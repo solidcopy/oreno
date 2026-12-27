@@ -39,6 +39,21 @@
   background: var(--gray-alpha-100);
 }
 
+/* ヘッダーの「新規作成」「モード切り替え」「移動」「削除」
+   幅が足りないときは、ラベルを隠してアイコンだけにする（下のメディアクエリ） */
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: none;
+  white-space: nowrap;
+}
+
+.buttonIcon {
+  display: none;
+}
+
 .modeButton {
   /* 「編集モードに切り替え」と「表示モードに切り替え」が同じ幅になるよう、
      文字数に頼らず幅を固定している */
@@ -67,10 +82,11 @@
 }
 
 /* 文書の表示領域の右上に固定するスターボタン
-   ヘッダー(sticky)の高さ分だけ下げ、スクロールしても動かない */
+   ヘッダー(sticky)の高さ分だけ下げ、スクロールしても動かない
+   スマホではヘッダーの1段目に並べる（下のメディアクエリ） */
 .starButton {
   position: fixed;
-  top: 4.5rem;
+  top: calc(var(--header-height) + 0.5rem);
   right: 1rem;
   z-index: 1;
   display: flex;
@@ -110,7 +126,7 @@
    文書をスクロールしていても画面上部に出るようにしている */
 .noticeAnchor {
   position: sticky;
-  top: 4.5rem;
+  top: calc(var(--header-height) + 0.5rem);
   height: 0;
   z-index: 2;
 }
@@ -124,4 +140,38 @@
   color: white;
   font-size: 0.9rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* 中間（720px〜1099px）以下: ボタンのラベルを隠してアイコンだけにする
+   ラベルは画面から隠すだけで、スクリーンリーダーには読まれる */
+@media (max-width: 1099px) {
+  .headerButton,
+  .modeButton {
+    width: var(--header-control-size);
+    height: var(--header-control-size);
+    padding: 0;
+  }
+
+  .buttonIcon {
+    display: flex;
+  }
+
+  .buttonLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* スマホ（719px以下）: スターボタンをヘッダーの1段目に並べる */
+@media (max-width: 719px) {
+  .starButton {
+    position: static;
+    width: var(--header-control-size);
+    height: var(--header-control-size);
+    border-color: transparent;
+  }
 }

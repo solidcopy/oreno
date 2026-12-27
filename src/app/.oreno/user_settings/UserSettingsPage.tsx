@@ -6,8 +6,7 @@ import frame from "@/components/PageFrame.module.css";
 import form from "@/components/SettingsForm.module.css";
 import Header from "@/app/[...slug]/Header";
 import Sidebar from "@/app/[...slug]/Sidebar/Sidebar";
-import { useSavedToggle } from "@/app/[...slug]/useSavedToggle";
-import { setShowSidebarSetting } from "@/app/actions";
+import { useSidebarState } from "@/app/[...slug]/useSidebarState";
 import FolderPathInput from "@/components/FolderPathInput";
 import { normalizeFolderPath } from "@/lib/folderPath";
 import { saveUserSettingsAction } from "./actions";
@@ -70,11 +69,7 @@ export default function UserSettingsPage({
   const [error, setError] = useState<string | null>(null);
   const [showNotice, setShowNotice] = useState(false);
 
-  const [sidebarVisible, handleToggleSidebar] = useSavedToggle(
-    sidebar.settings.show,
-    setShowSidebarSetting,
-    setError,
-  );
+  const sidebarState = useSidebarState(sidebar.settings.show, setError);
 
   // 通知を一定時間後に消すタイマー。連続保存で前のタイマーが通知を消さないよう、都度止める
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,17 +121,13 @@ export default function UserSettingsPage({
       <Header
         projectName={projectName}
         rootDirName={rootDirName}
-        sidebarVisible={sidebarVisible}
-        onToggleSidebar={handleToggleSidebar}
+        sidebarVisible={sidebarState.visibleOrDrawerOpen}
+        onToggleSidebar={sidebarState.toggle}
         pageTitle="ユーザー設定"
       />
 
       <div className={frame.body}>
-        {sidebarVisible && (
-          <Sidebar
-            {...sidebar}
-          />
-        )}
+        <Sidebar {...sidebar} {...sidebarState.sidebarProps} />
         <div className={frame.main}>
           {showNotice && (
             <div className={form.notice}>設定を保存しました。</div>

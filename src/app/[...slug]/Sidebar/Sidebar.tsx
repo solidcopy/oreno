@@ -12,7 +12,7 @@
  * props として渡してくる
  */
 
-import { useState, type PointerEvent } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { setSidebarWidthSetting } from "@/app/actions";
 import { clampSidebarWidth } from "@/lib/sidebarWidth";
 import type { FolderEntries } from "@/lib/folder";
@@ -52,6 +52,14 @@ type Props = {
   pages?: PagesInfo;
   // 渡したときだけ「目次」の一覧を表示する
   toc?: TocInfo;
+  // 幅が広いときに、サイドバーを左に並べて表示するか（保存済みの設定）
+  wideVisible: boolean;
+  // スマホで、サイドバーを本文に重ねて開いているか（保存しない）
+  // どちらで表示するかは、画面の幅に応じて Sidebar.module.css が決める
+  drawerOpen: boolean;
+  // スマホで、リンクや暗い背景を押したときに閉じるための関数
+  // 名前を Action で終えているのは、Client Component の props の関数に対する警告（TS71007）を避けるため
+  onCloseDrawerAction: () => void;
 };
 
 export default function Sidebar({
@@ -60,6 +68,9 @@ export default function Sidebar({
   histories,
   pages,
   toc,
+  wideVisible,
+  drawerOpen,
+  onCloseDrawerAction,
 }: Props) {
   // ドラッグ中の幅も含めた、画面に表示する幅
   const [width, setWidth] = useState(settings.width);
@@ -92,41 +103,62 @@ export default function Sidebar({
     }
   }
 
+  // どちらの表示でも見えないときは、何も描かない
+  if (!wideVisible && !drawerOpen) return null;
+
   return (
-    <div className={styles.container} style={{ width }}>
-      <aside className={styles.sidebar}>
-        <StarredSection
-          pages={starredPages}
-          initialOpen={settings.showStarredPages}
-        />
-        <HistorySection
-          histories={histories}
-          initialOpen={settings.showHistories}
-        />
-        {pages && (
-          <PagesSection
-            slug={pages.slug}
-            folderEntries={pages.folderEntries}
-            initialOpen={settings.showPages}
-          />
-        )}
-        {toc && (
-          <TocSection
-            headings={toc.headings}
-            initialOpen={settings.showToc}
-            onSelectHeadingAction={toc.onSelectHeadingAction}
-          />
-        )}
-      </aside>
+    <>
+      {/* スマホで、サイドバーの後ろの本文を暗くする。押すとサイドバーを閉じる */}
       <div
-        className={dragging ? styles.resizerActive : styles.resizer}
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="サイドバーの幅"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
+        className={styles.scrim}
+        data-drawer={drawerOpen}
+        onClick={onCloseDrawerAction}
       />
-    </div>
+      <div
+        className={styles.container}
+        data-wide={wideVisible}
+        data-drawer={drawerOpen}
+        // 幅は CSS の変数で渡す（スマホでは CSS 側で別の幅にするため）
+        style={{ "--sidebar-width": `${width}px` } as CSSProperties}
+        // スマホでは、ページへのリンクを押したら閉じる
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) onCloseDrawerAction();
+        }}
+      >
+        <aside className={styles.sidebar}>
+          <StarredSection
+            pages={starredPages}
+            initialOpen={settings.showStarredPages}
+          />
+          <HistorySection
+            histories={histories}
+            initialOpen={settings.showHistories}
+          />
+          {pages && (
+            <PagesSection
+              slug={pages.slug}
+              folderEntries={pages.folderEntries}
+              initialOpen={settings.showPages}
+            />
+          )}
+          {toc && (
+            <TocSection
+              headings={toc.headings}
+              initialOpen={settings.showToc}
+              onSelectHeadingAction={toc.onSelectHeadingAction}
+            />
+          )}
+        </aside>
+        <div
+          className={dragging ? styles.resizerActive : styles.resizer}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="サイドバーの幅"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+        />
+      </div>
+    </>
   );
 }

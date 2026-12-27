@@ -7,6 +7,27 @@
   --frontmatter-background: #eef3f2;
   --frontmatter-border: #c7d8d5;
   --frontmatter-label: #2f6f6a;
+  /* ヘッダーの高さ。サイドバーなど、ヘッダーの下に置くものの位置の基準にする */
+  --header-height: 4rem;
+}
+
+/*
+ * 画面幅が狭いときの、ヘッダーの寸法
+ * 720pxと1100pxの境界は、Header.module.css の説明を参照
+ */
+@media (max-width: 1099px) {
+  :root {
+    /* アイコンだけにしたボタン、入力欄などの一辺 */
+    --header-control-size: 2.5rem;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --header-control-size: 2.75rem;
+    /* 2段のヘッダー: 上下の余白(8px + 10px) + 44px × 2 + 段の間(6px) + 下線(1px) */
+    --header-height: 113px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -114,6 +135,25 @@ html .milkdown .ProseMirror {
    * 広すぎるため、その余白が約半分になるよう20px減らす
    */
   padding-left: 100px;
+}
+
+/*
+ * 画面幅が狭いときは、サイドバーと並べても本文の幅が足りるように、左右の余白を減らす
+ * Crepeは右にも120pxの余白を取る
+ */
+@media (max-width: 1099px) {
+  html .milkdown .ProseMirror {
+    padding-left: 56px;
+    padding-right: 24px;
+  }
+}
+
+/* スマホでは、ブロックのハンドルを使わないので余白をさらに減らす */
+@media (max-width: 719px) {
+  html .milkdown .ProseMirror {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /*

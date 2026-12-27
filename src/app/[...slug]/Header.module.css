@@ -19,6 +19,23 @@
   color: inherit;
   font-weight: 600;
   text-decoration: none;
+  /* プロジェクト名は最大300pxで、収まらないときは末尾を「…」で省略する
+     幅が足りないときは、ほかの要素より先に縮む */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 画面の名前
+   メニューから開く画面で最長の名前（「孤立ページチェック」「リンク切れチェック」の9文字）が
+   余白つきで収まる幅 */
+.pageTitle {
+  flex: none;
+  width: 10em;
+  white-space: nowrap;
 }
 
 .rootLink:hover {
@@ -29,14 +46,63 @@
   flex: 1;
 }
 
-/* ヘッダーのパスの右に出す保存状態 */
+.spacerAfterJump {
+  composes: spacer;
+}
+
+/*
+ * 幅が広いときは、row1 と row2 の箱を作らず（display: contents）、中の要素を
+ * ヘッダーに直接並べる。並びは order で決める
+ *   サイドバーのボタン、プロジェクト名、画面名、保存状態（0）→ 保存・キャンセル（1）→ 空き（2）
+ *   → ページ移動の入力欄（3）→ 空き（4）→ 画面ごとのボタン（5）→ スターとアプリメニュー（6）
+ * ページ移動の入力欄の order は PageJumpBox.module.css にある
+ */
+.row1,
+.row2 {
+  display: contents;
+}
+
+.row1 .spacer {
+  order: 2;
+}
+
+.newPageActions {
+  display: flex;
+  gap: 0.5rem;
+  order: 1;
+}
+
+.spacerAfterJump {
+  order: 4;
+}
+
+/* 画面ごとのボタンの置き場 */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  order: 5;
+}
+
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  order: 6;
+}
+
+/* ルートへのリンクの右に出す保存状態 */
 .saveStatusSaving {
+  flex: none;
+  white-space: nowrap;
   /* 文字色は継承したまま薄くして、やや目立たなくする */
   opacity: 0.6;
   font-size: 0.9rem;
 }
 
 .saveStatusFailed {
+  flex: none;
+  white-space: nowrap;
   color: #c1121f;
   font-size: 0.9rem;
 }
@@ -54,6 +120,9 @@
   color: inherit;
   cursor: pointer;
   font-size: 0.9rem;
+  /* ボタンの名前が狭い幅で折り返されて、ボタンが縦に伸びないようにする */
+  flex: none;
+  white-space: nowrap;
 }
 
 .button:hover {
@@ -65,4 +134,72 @@
   border-color: transparent;
   background: #383838;
   color: white;
+}
+
+/*
+ * 画面幅が狭いときのレイアウト
+ * 境界の幅は、次の合計を元にした値
+ * - 1100px: プロジェクト名300px、ラベル付きのボタン、ページ移動の入力欄の下限（10rem）が1段に並ぶ幅
+ * - 720px: これより狭いと、サイドバーを左に並べると本文が狭くなりすぎる
+ * 720pxの境界は、globals.css、Sidebar.module.css、DocumentPage.module.css、
+ * useSidebarState.ts にもある。変えるときはすべて合わせる
+ */
+
+/* 中間（720px〜1099px）: 1段のまま、ボタンはアイコンだけにする（アイコンへの切り替えは DocumentPage.module.css） */
+@media (max-width: 1099px) {
+  .toolbar {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* スマホ（719px以下）: 2段にする
+   1段目（row1）: サイドバーのボタン、プロジェクト名、画面名、保存状態、スター、アプリメニュー
+   2段目（row2）: ページ移動の入力欄と、画面ごとのボタン */
+@media (max-width: 719px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 8px 10px;
+    /* 2段の高さを固定して、サイドバーなどヘッダーの下に置くものの位置の基準にする */
+    height: var(--header-height);
+  }
+
+  .row1,
+  .row2 {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .row1 .spacer,
+  .newPageActions,
+  .spacerAfterJump,
+  .trailing {
+    order: 0;
+  }
+
+  .trailing {
+    gap: 4px;
+  }
+
+  .spacerAfterJump {
+    display: none;
+  }
+
+  /* 2段目は、入力欄を左に、ボタンを右に並べる */
+  .newPageActions {
+    order: 1;
+    gap: 4px;
+  }
+
+  .actions {
+    order: 0;
+    gap: 4px;
+  }
+
+  .button,
+  .buttonPrimary {
+    height: var(--header-control-size);
+  }
 }

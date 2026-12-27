@@ -7,8 +7,7 @@ import frame from "@/components/PageFrame.module.css";
 import Header from "@/app/[...slug]/Header";
 import { FolderEntryIcon, PageEntryIcon } from "@/app/[...slug]/Sidebar/icons";
 import Sidebar from "@/app/[...slug]/Sidebar/Sidebar";
-import { useSavedToggle } from "@/app/[...slug]/useSavedToggle";
-import { setShowSidebarSetting } from "@/app/actions";
+import { useSidebarState } from "@/app/[...slug]/useSidebarState";
 import type { SidebarData } from "@/lib/userSettings";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
 import type { TreeNode } from "@/lib/folder";
@@ -60,29 +59,21 @@ export default function AllPagesPage({
   // サイドバーのオンオフを保存できなかったときのエラーメッセージ
   const [error, setError] = useState<string | null>(null);
 
-  // サイドバーを表示するかどうかと、それを切り替える関数（全ページ共通の設定として保存する）
-  const [sidebarVisible, handleToggleSidebar] = useSavedToggle(
-    sidebar.settings.show,
-    setShowSidebarSetting,
-    setError,
-  );
+  // サイドバーの表示の状態と、ボタンで切り替える関数（幅が広いときは設定として保存し、スマホでは保存しない）
+  const sidebarState = useSidebarState(sidebar.settings.show, setError);
 
   return (
     <div className={frame.page}>
       <Header
         projectName={projectName}
         rootDirName={rootDirName}
-        sidebarVisible={sidebarVisible}
-        onToggleSidebar={handleToggleSidebar}
+        sidebarVisible={sidebarState.visibleOrDrawerOpen}
+        onToggleSidebar={sidebarState.toggle}
         pageTitle="すべてのページ"
       />
 
       <div className={frame.body}>
-        {sidebarVisible && (
-          <Sidebar
-            {...sidebar}
-          />
-        )}
+        <Sidebar {...sidebar} {...sidebarState.sidebarProps} />
         <div className={frame.main}>
           {error && <p className={frame.error}>{error}</p>}
           <div className={styles.content}>

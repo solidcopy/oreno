@@ -1,11 +1,25 @@
 .container {
   /* ヘッダー(sticky)の下に貼り付け、文書が長くてスクロールしても
-     画面に残るようにする。幅は Sidebar.tsx がインラインで指定する。 */
+     画面に残るようにする。 */
   position: sticky;
-  top: 4rem;
+  top: var(--header-height);
   align-self: flex-start;
   flex-shrink: 0;
-  height: calc(100vh - 4rem);
+  height: calc(100vh - var(--header-height));
+  /* 幅は Sidebar.tsx がインラインで --sidebar-width を指定して上書きする
+     ここの値は、プロパティの定義として置いてあるだけで、使われない */
+  --sidebar-width: 15rem;
+  width: var(--sidebar-width);
+}
+
+/* 幅が広いときは、設定でオフなら隠す。スマホの開閉は使わない */
+.container[data-wide="false"] {
+  display: none;
+}
+
+/* 後ろの本文を暗くする膜。スマホでサイドバーを開いているときだけ使う */
+.scrim {
+  display: none;
 }
 
 /* 右端の境界。つかんで左右にドラッグすると幅を変えられる
@@ -260,4 +274,55 @@
 .entryName {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 中間（720px〜1099px）: 本文の幅が足りなくなるので、サイドバーは画面の3割までにする */
+@media (max-width: 1099px) {
+  .container {
+    max-width: 30vw;
+  }
+}
+
+/* スマホ（719px以下）: サイドバーを本文に重ねて表示する（ドロワー）
+   保存済みの設定に関わらず、ボタンで開いたときだけ表示する */
+@media (max-width: 719px) {
+  .container {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    /* top と bottom で伸ばすと、中の一覧の長さに引きずられて高さが画面を超えるため、高さを直接指定する
+       dvh は、スマホのブラウザでアドレスバーが出入りしても画面の高さに合う */
+    height: calc(100dvh - var(--header-height));
+    width: min(86vw, 320px);
+    max-width: none;
+    z-index: 5;
+    /* サイドバーの背景は半透明なので、下に不透明な背景を敷く */
+    background: var(--background);
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .container[data-drawer="false"] {
+    display: none;
+  }
+
+  .container[data-drawer="true"] {
+    display: block;
+  }
+
+  .scrim[data-drawer="true"] {
+    display: block;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  /* 幅を変えるつまみは使わない */
+  .resizer,
+  .resizerActive {
+    display: none;
+  }
 }

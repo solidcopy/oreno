@@ -12,7 +12,7 @@
  * すべてブラウザ側の状態としてこのコンポーネントが管理する
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import styles from "./DocumentPage.module.css";
@@ -22,13 +22,17 @@ import { extractHeadings } from "@/lib/headings";
 import Sidebar from "./Sidebar/Sidebar";
 import Header, { type SaveStatus } from "./Header";
 import PageLocationButton from "./PageLocationButton";
-import { useSavedToggle } from "./useSavedToggle";
+import { useSidebarState } from "./useSidebarState";
+import {
+  EditIcon,
+  TrashIcon,
+  ViewIcon,
+} from "./HeaderIcons";
 import {
   saveDocument,
   deleteDocument,
   recordViewHistory,
   setStarred,
-  setShowSidebarSetting,
   setModeSetting,
   type ActionResult,
 } from "../actions";
@@ -66,6 +70,17 @@ type Props = {
   sidebar: SidebarData;
   folderEntries: FolderEntries;
 };
+
+// ヘッダーのボタンの中身
+// 幅が狭いときはアイコンだけを見せ、ラベルは画面から隠す（DocumentPage.module.css）
+function ButtonContent({ icon, label }: { icon: ReactNode; label: string }) {
+  return (
+    <>
+      <span className={styles.buttonIcon}>{icon}</span>
+      <span className={styles.buttonLabel}>{label}</span>
+    </>
+  );
+}
 
 export default function DocumentPage({
   slug,
@@ -134,13 +149,9 @@ export default function DocumentPage({
     }
   }
 
-  // サイドバーを表示するかどうかと、それを切り替える関数（全ページ共通の設定として保存する）
-  // スターと同じく、先に画面の状態を変えてから保存し、失敗したら元に戻す
-  const [sidebarVisible, handleToggleSidebar] = useSavedToggle(
-    sidebar.settings.show,
-    setShowSidebarSetting,
-    setError,
-  );
+  // サイドバーの表示の状態と、ボタンで切り替える関数
+  // 幅が広いときは全ページ共通の設定として保存し、スマホでは保存しない開閉として扱う
+  const sidebarState = useSidebarState(sidebar.settings.show, setError);
 
   // 「目次」に表示する見出し
   // 保存済みの内容（markdown）から取り出すため、編集中の変更は保存するまで反映されない
@@ -156,6 +167,8 @@ export default function DocumentPage({
   function handleSelectHeading(index: number) {
     const elements = mainRef.current?.querySelectorAll("h1, h2, h3, h4, h5, h6");
     elements?.[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // スマホでは、サイドバーが本文に重なっているので、見出しに移動したら閉じる
+    sidebarState.closeDrawer();
   }
 
   // モードを切り替えて、ページを移動したりリロードしても変わらないよう保存する
@@ -394,33 +407,47 @@ export default function DocumentPage({
       <Header
         projectName={projectName}
         rootDirName={rootDirName}
-        sidebarVisible={sidebarVisible}
-        onToggleSidebar={handleToggleSidebar}
+        sidebarVisible={sidebarState.visibleOrDrawerOpen}
+        onToggleSidebar={sidebarState.toggle}
         saveStatus={exists ? saveStatus : "new"}
         newPageActions={{
           onSave: handleCreate,
           onCancel: handleCancelNew,
           disabled: creating,
         }}
+        starButton={
+          mode === "view" && exists ? (
+            <button
+              type="button"
+              className={styles.starButton}
+              onClick={handleToggleStar}
+              aria-pressed={starred}
+              aria-label={starred ? "スターを外す" : "スターを付ける"}
+              title={starred ? "スターを外す" : "スターを付ける"}
+            >
+              <StarIcon filled={starred} />
+            </button>
+          ) : null
+        }
         actions={
           mode === "view" ? (
             <>
               <PageLocationButton slug={slug} purpose="create" />
               <button
                 type="button"
-                className={styles.modeButton}
+                className={`${styles.modeButton} ${styles.headerButton}`}
                 onClick={handleEdit}
               >
-                編集モードに切り替え
+                <ButtonContent icon={<EditIcon />} label="編集モードに切り替え" />
               </button>
               <PageLocationButton slug={slug} purpose="move" />
               <button
                 type="button"
-                className={styles.buttonDanger}
+                className={`${styles.buttonDanger} ${styles.headerButton}`}
                 onClick={handleDelete}
                 disabled={deleting}
               >
-                削除
+                <ButtonContent icon={<TrashIcon />} label="削除" />
               </button>
             </>
           ) : (
@@ -429,11 +456,11 @@ export default function DocumentPage({
               {exists && (
                 <button
                   type="button"
-                  className={styles.modeButton}
+                  className={`${styles.modeButton} ${styles.headerButton}`}
                   onClick={handleSwitchToView}
                   disabled={deleting}
                 >
-                  表示モードに切り替え
+                  <ButtonContent icon={<ViewIcon />} label="表示モードに切り替え" />
                 </button>
               )}
               {exists && (
@@ -446,11 +473,11 @@ export default function DocumentPage({
               {exists && (
                 <button
                   type="button"
-                  className={styles.buttonDanger}
+                  className={`${styles.buttonDanger} ${styles.headerButton}`}
                   onClick={handleDelete}
                   disabled={deleting}
                 >
-                  削除
+                  <ButtonContent icon={<TrashIcon />} label="削除" />
                 </button>
               )}
             </>
@@ -459,13 +486,12 @@ export default function DocumentPage({
       />
 
       <div className={styles.body}>
-        {sidebarVisible && (
-          <Sidebar
-            {...sidebar}
-            pages={{ slug, folderEntries }}
-            toc={{ headings, onSelectHeadingAction: handleSelectHeading }}
-          />
-        )}
+        <Sidebar
+          {...sidebar}
+          {...sidebarState.sidebarProps}
+          pages={{ slug, folderEntries }}
+          toc={{ headings, onSelectHeadingAction: handleSelectHeading }}
+        />
         <div className={styles.main} ref={mainRef}>
           {noticeMessage && (
             <div className={styles.noticeAnchor}>
@@ -473,19 +499,6 @@ export default function DocumentPage({
             </div>
           )}
           {error && <p className={styles.error}>{error}</p>}
-
-          {mode === "view" && exists && (
-            <button
-              type="button"
-              className={styles.starButton}
-              onClick={handleToggleStar}
-              aria-pressed={starred}
-              aria-label={starred ? "スターを外す" : "スターを付ける"}
-              title={starred ? "スターを外す" : "スターを付ける"}
-            >
-              <StarIcon filled={starred} />
-            </button>
-          )}
 
           <div className={styles.editorArea}>
             <MarkdownEditor

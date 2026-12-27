@@ -77,3 +77,22 @@
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+/* スマホ（719px以下）: ポップアップを画面の左右に8pxの余白を残して広げる
+   位置の基準を、ボタンの外側のヘッダー（Header.module.css の .toolbar）にする */
+@media (max-width: 719px) {
+  .pageLocationWrap {
+    position: static;
+  }
+
+  .popover {
+    top: calc(100% + 6px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .popover::before {
+    display: none;
+  }
+}

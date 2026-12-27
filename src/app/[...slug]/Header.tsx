@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { truncateProjectNameForDisplay } from "@/lib/projectNameDisplay";
 import AppMenu from "./AppMenu";
 import styles from "./Header.module.css";
 import PageJumpBox from "./PageJumpBox";
@@ -13,9 +12,14 @@ export type SaveStatus = "idle" | "saved" | "saving" | "failed" | "new";
 
 /**
  * 全画面共通のヘッダー
- * 左から、サイドバーのオンオフボタン、ルートへのリンク、画面の名前（pageTitle。省略可）、
+ * 左から、サイドバーのオンオフボタン、ルートへのリンク（プロジェクト名）、画面の名前（pageTitle。省略可）、
  * 保存の状態（saveStatus）、ページ移動の入力欄（中央）、画面ごとのボタン（actions）、
- * アプリメニューの順に並べる
+ * スターボタン（starButton）、アプリメニューの順に並べる
+ *
+ * 画面幅が狭いときの並べ替えは、Header.module.css のメディアクエリで行う
+ * 幅が広いときは row1 と row2 を意識せず1行に並べる（上の順になる）
+ * スマホでは2段にして、1段目（row1）にサイドバーのボタンからアプリメニューまで、
+ * 2段目（row2）にページ移動の入力欄と画面ごとのボタンを並べる
  *
  * 状態は持たず、サイドバーの状態と切り替える関数は親から受け取る
  */
@@ -28,6 +32,7 @@ export default function Header({
   saveStatus,
   newPageActions,
   actions,
+  starButton,
 }: {
   // プロジェクト設定のプロジェクト名（未設定なら空文字）
   projectName: string;
@@ -49,61 +54,68 @@ export default function Header({
   };
   // 右端のアプリメニューの手前に並べるボタン
   actions?: ReactNode;
+  // アプリメニューの左に置くスターボタン
+  // 幅が広いときは文書の右上に固定し、スマホではヘッダーの1段目に並べる（位置は呼び出し側のCSSで決める）
+  starButton?: ReactNode;
 }) {
   // プロジェクト名が設定されていればそちらを、未設定ならルートフォルダ名を表示する
-  const rootLinkText = projectName
-    ? truncateProjectNameForDisplay(projectName)
-    : rootDirName;
+  // 長いときの省略は CSS（text-overflow）で行う
+  const rootLinkText = projectName || rootDirName;
 
   return (
     <div className={styles.toolbar}>
-      <SidebarToggleButton
-        visible={sidebarVisible}
-        onToggle={onToggleSidebar}
-      />
-      <Link href="/index" className={styles.rootLink}>
-        {rootLinkText}
-      </Link>
-      {pageTitle && <span>{pageTitle}</span>}
-      {saveStatus === "saving" && (
-        <span className={styles.saveStatusSaving}>（保存中...）</span>
-      )}
-      {saveStatus === "saved" && (
-        <span className={styles.saveStatusSaving}>（保存済み）</span>
-      )}
-      {saveStatus === "new" && (
-        <>
+      <div className={styles.row1}>
+        <SidebarToggleButton
+          visible={sidebarVisible}
+          onToggle={onToggleSidebar}
+        />
+        <Link href="/index" className={styles.rootLink}>
+          {rootLinkText}
+        </Link>
+        {pageTitle && <span className={styles.pageTitle}>{pageTitle}</span>}
+        {saveStatus === "saving" && (
+          <span className={styles.saveStatusSaving}>（保存中...）</span>
+        )}
+        {saveStatus === "saved" && (
+          <span className={styles.saveStatusSaving}>（保存済み）</span>
+        )}
+        {saveStatus === "new" && (
           <span className={styles.saveStatusNew}>（新規）</span>
-          {newPageActions && (
-            <>
-              <button
-                type="button"
-                className={styles.buttonPrimary}
-                onClick={newPageActions.onSave}
-                disabled={newPageActions.disabled}
-              >
-                保存
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={newPageActions.onCancel}
-                disabled={newPageActions.disabled}
-              >
-                キャンセル
-              </button>
-            </>
-          )}
-        </>
-      )}
-      {saveStatus === "failed" && (
-        <span className={styles.saveStatusFailed}>（保存失敗）</span>
-      )}
-      <div className={styles.spacer} />
-      <PageJumpBox />
-      <div className={styles.spacer} />
-      {actions}
-      <AppMenu />
+        )}
+        {saveStatus === "failed" && (
+          <span className={styles.saveStatusFailed}>（保存失敗）</span>
+        )}
+        <div className={styles.spacer} />
+        <div className={styles.trailing}>
+          {starButton}
+          <AppMenu />
+        </div>
+      </div>
+      <div className={styles.row2}>
+        {saveStatus === "new" && newPageActions && (
+          <div className={styles.newPageActions}>
+            <button
+              type="button"
+              className={styles.buttonPrimary}
+              onClick={newPageActions.onSave}
+              disabled={newPageActions.disabled}
+            >
+              保存
+            </button>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={newPageActions.onCancel}
+              disabled={newPageActions.disabled}
+            >
+              キャンセル
+            </button>
+          </div>
+        )}
+        <PageJumpBox />
+        <div className={styles.spacerAfterJump} />
+        <div className={styles.actions}>{actions}</div>
+      </div>
     </div>
   );
 }

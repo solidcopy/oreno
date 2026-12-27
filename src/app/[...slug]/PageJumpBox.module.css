@@ -4,8 +4,11 @@
   align-items: stretch;
   /* 幅が足りないときは入力欄を縮める */
   width: 24rem;
-  min-width: 0;
+  /* ほかの要素に押されても、これより狭くならない */
+  min-width: 10rem;
   flex-shrink: 1;
+  /* 幅が広いときの並び順（Header.module.css を参照） */
+  order: 3;
 }
 
 /* 入力欄とドロップダウンをまとめる。ドロップダウンの位置の基準 */
@@ -112,4 +115,21 @@
 
 .button:hover {
   background: var(--gray-alpha-100);
+}
+
+/* 中間（720px〜1099px）以下: アイコンだけにしたボタンと高さを揃える */
+@media (max-width: 1099px) {
+  .box {
+    height: var(--header-control-size);
+  }
+}
+
+/* スマホ（719px以下）: 2段目で、画面ごとのボタンを除いた残りの幅いっぱいに広げる */
+@media (max-width: 719px) {
+  .box {
+    order: 0;
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
 }

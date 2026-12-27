@@ -7,8 +7,7 @@ import frame from "@/components/PageFrame.module.css";
 import result from "@/components/CheckResult.module.css";
 import Header from "@/app/[...slug]/Header";
 import Sidebar from "@/app/[...slug]/Sidebar/Sidebar";
-import { useSavedToggle } from "@/app/[...slug]/useSavedToggle";
-import { setShowSidebarSetting } from "@/app/actions";
+import { useSidebarState } from "@/app/[...slug]/useSidebarState";
 import type { SidebarData } from "@/lib/userSettings";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
 import type {
@@ -38,11 +37,7 @@ export default function OrphanedPagesCheckPage({
   const [error, setError] = useState<string | null>(null);
   const [check, setCheck] = useState<CheckState>({ status: "checking" });
 
-  const [sidebarVisible, handleToggleSidebar] = useSavedToggle(
-    sidebar.settings.show,
-    setShowSidebarSetting,
-    setError,
-  );
+  const sidebarState = useSidebarState(sidebar.settings.show, setError);
 
   // 画面を開いたときにチェックを始める
   // 画面を離れる（アンマウントされる）ときの後始末で abort() を呼ぶと、
@@ -74,17 +69,13 @@ export default function OrphanedPagesCheckPage({
       <Header
         projectName={projectName}
         rootDirName={rootDirName}
-        sidebarVisible={sidebarVisible}
-        onToggleSidebar={handleToggleSidebar}
+        sidebarVisible={sidebarState.visibleOrDrawerOpen}
+        onToggleSidebar={sidebarState.toggle}
         pageTitle="孤立ページチェック"
       />
 
       <div className={frame.body}>
-        {sidebarVisible && (
-          <Sidebar
-            {...sidebar}
-          />
-        )}
+        <Sidebar {...sidebar} {...sidebarState.sidebarProps} />
         <div className={frame.main}>
           {error && <p className={frame.error}>{error}</p>}
           <div className={result.content}>

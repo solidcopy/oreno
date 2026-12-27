@@ -6,8 +6,7 @@ import frame from "@/components/PageFrame.module.css";
 import form from "@/components/SettingsForm.module.css";
 import Header from "@/app/[...slug]/Header";
 import Sidebar from "@/app/[...slug]/Sidebar/Sidebar";
-import { useSavedToggle } from "@/app/[...slug]/useSavedToggle";
-import { setShowSidebarSetting } from "@/app/actions";
+import { useSidebarState } from "@/app/[...slug]/useSidebarState";
 import FolderPathInput from "@/components/FolderPathInput";
 import { normalizeFolderPath } from "@/lib/folderPath";
 import { saveProjectSettingsAction } from "./actions";
@@ -46,12 +45,8 @@ export default function ProjectSettingsPage({
   const [error, setError] = useState<string | null>(null);
   const [showNotice, setShowNotice] = useState(false);
 
-  // サイドバーを表示するかどうかと、それを切り替える関数（全ページ共通の設定として保存する）
-  const [sidebarVisible, handleToggleSidebar] = useSavedToggle(
-    sidebar.settings.show,
-    setShowSidebarSetting,
-    setError,
-  );
+  // サイドバーの表示の状態と、ボタンで切り替える関数（幅が広いときは設定として保存し、スマホでは保存しない）
+  const sidebarState = useSidebarState(sidebar.settings.show, setError);
 
   // 通知を一定時間後に消すための setTimeout の ID
   // 連続して保存したときに前のタイマーが後から発火して通知を消してしまわないよう、
@@ -115,17 +110,13 @@ export default function ProjectSettingsPage({
       <Header
         projectName={savedProjectName}
         rootDirName={rootDirName}
-        sidebarVisible={sidebarVisible}
-        onToggleSidebar={handleToggleSidebar}
+        sidebarVisible={sidebarState.visibleOrDrawerOpen}
+        onToggleSidebar={sidebarState.toggle}
         pageTitle="プロジェクト設定"
       />
 
       <div className={frame.body}>
-        {sidebarVisible && (
-          <Sidebar
-            {...sidebar}
-          />
-        )}
+        <Sidebar {...sidebar} {...sidebarState.sidebarProps} />
         <div className={frame.main}>
           {showNotice && (
             <div className={form.notice}>設定を保存しました。</div>

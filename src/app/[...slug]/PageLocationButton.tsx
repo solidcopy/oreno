@@ -5,6 +5,7 @@ import docStyles from "./DocumentPage.module.css";
 import styles from "./PageLocationButton.module.css";
 import { checkDocumentExists, moveDocument } from "../actions";
 import { useClosePopoverOnOutsideClick } from "./useClosePopoverOnOutsideClick";
+import { MoveIcon, NewPageIcon } from "./HeaderIcons";
 import { hasDotSegment } from "@/lib/dotPath";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
 
@@ -170,12 +171,17 @@ export default function PageLocationButton({
     <div className={styles.pageLocationWrap} ref={wrapRef}>
       <button
         type="button"
-        className={docStyles.button}
+        className={`${docStyles.button} ${docStyles.headerButton}`}
         onClick={open ? handleClose : handleOpen}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        {isMove ? "移動" : "新規作成"}
+        <span className={docStyles.buttonIcon}>
+          {isMove ? <MoveIcon /> : <NewPageIcon />}
+        </span>
+        <span className={docStyles.buttonLabel}>
+          {isMove ? "移動" : "新規作成"}
+        </span>
       </button>
 
       {open && (

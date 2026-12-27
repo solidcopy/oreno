@@ -65,3 +65,13 @@
   background: var(--gray-alpha-200);
   margin: 6px 4px;
 }
+
+/* 中間（720px〜1099px）以下: ヘッダーのほかのボタンと大きさを揃える */
+@media (max-width: 1099px) {
+  .iconButton {
+    width: var(--header-control-size);
+    height: var(--header-control-size);
+    padding: 0;
+    aspect-ratio: auto;
+  }
+}
