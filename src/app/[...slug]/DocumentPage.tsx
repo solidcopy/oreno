@@ -463,7 +463,7 @@ export default function DocumentPage({
           <Sidebar
             {...sidebar}
             pages={{ slug, folderEntries }}
-            toc={{ headings, onSelectHeading: handleSelectHeading }}
+            toc={{ headings, onSelectHeadingAction: handleSelectHeading }}
           />
         )}
         <div className={styles.main} ref={mainRef}>

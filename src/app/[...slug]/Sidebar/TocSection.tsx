@@ -11,11 +11,11 @@ import styles from "./Sidebar.module.css";
 export default function TocSection({
   headings,
   initialOpen,
-  onSelectHeading,
+  onSelectHeadingAction,
 }: {
   headings: Heading[];
   initialOpen: boolean;
-  onSelectHeading: (index: number) => void;
+  onSelectHeadingAction: (index: number) => void;
 }) {
   const [open, toggle] = useSavedToggle(initialOpen, setShowTocSetting);
 
@@ -46,7 +46,7 @@ export default function TocSection({
                 style={{
                   paddingLeft: `${0.5 + (heading.level - 1) * 0.875}rem`,
                 }}
-                onClick={() => onSelectHeading(index)}
+                onClick={() => onSelectHeadingAction(index)}
               >
                 {heading.text}
               </button>

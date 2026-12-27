@@ -37,8 +37,8 @@ type TocInfo = {
   // 表示中のページの見出し（文書の上からの順）
   headings: Heading[];
   // 目次の項目がクリックされたときに、何番目の見出しかを渡して呼ぶ
-  // Server Component からは呼ばれないため、警告（TS71007）は無視してよい
-  onSelectHeading: (index: number) => void;
+  // 名前を Action で終えているのは、Client Component の props の関数に対する警告（TS71007）を避けるため
+  onSelectHeadingAction: (index: number) => void;
 };
 
 type Props = {
@@ -114,7 +114,7 @@ export default function Sidebar({
           <TocSection
             headings={toc.headings}
             initialOpen={settings.showToc}
-            onSelectHeading={toc.onSelectHeading}
+            onSelectHeadingAction={toc.onSelectHeadingAction}
           />
         )}
       </aside>
