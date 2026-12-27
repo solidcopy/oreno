@@ -142,9 +142,9 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-/* 中間（720px〜1099px）以下: ボタンのラベルを隠してアイコンだけにする
+/* 中間（720px〜1039px）以下: ボタンのラベルを隠してアイコンだけにする
    ラベルは画面から隠すだけで、スクリーンリーダーには読まれる */
-@media (max-width: 1099px) {
+@media (max-width: 1039px) {
   .headerButton,
   .modeButton {
     width: var(--header-control-size);

@@ -139,14 +139,14 @@
 /*
  * 画面幅が狭いときのレイアウト
  * 境界の幅は、次の合計を元にした値
- * - 1100px: プロジェクト名300px、ラベル付きのボタン、ページ移動の入力欄の下限（10rem）が1段に並ぶ幅
+ * - 1040px: プロジェクト名300px、ラベル付きのボタン、ページ移動の入力欄の下限（10rem）が1段に並ぶ幅
  * - 720px: これより狭いと、サイドバーを左に並べると本文が狭くなりすぎる
  * 720pxの境界は、globals.css、Sidebar.module.css、DocumentPage.module.css、
  * useSidebarState.ts にもある。変えるときはすべて合わせる
  */
 
-/* 中間（720px〜1099px）: 1段のまま、ボタンはアイコンだけにする（アイコンへの切り替えは DocumentPage.module.css） */
-@media (max-width: 1099px) {
+/* 中間（720px〜1039px）: 1段のまま、ボタンはアイコンだけにする（アイコンへの切り替えは DocumentPage.module.css） */
+@media (max-width: 1039px) {
   .toolbar {
     padding: 0.5rem 0.75rem;
   }

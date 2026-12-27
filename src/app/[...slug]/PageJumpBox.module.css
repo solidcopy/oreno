@@ -117,8 +117,8 @@
   background: var(--gray-alpha-100);
 }
 
-/* 中間（720px〜1099px）以下: アイコンだけにしたボタンと高さを揃える */
-@media (max-width: 1099px) {
+/* 中間（720px〜1039px）以下: アイコンだけにしたボタンと高さを揃える */
+@media (max-width: 1039px) {
   .box {
     height: var(--header-control-size);
   }

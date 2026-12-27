@@ -276,8 +276,8 @@
   text-overflow: ellipsis;
 }
 
-/* 中間（720px〜1099px）: 本文の幅が足りなくなるので、サイドバーは画面の3割までにする */
-@media (max-width: 1099px) {
+/* 中間（720px〜1039px）: 本文の幅が足りなくなるので、サイドバーは画面の3割までにする */
+@media (max-width: 1039px) {
   .container {
     max-width: 30vw;
   }

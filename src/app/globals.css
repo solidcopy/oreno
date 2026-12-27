@@ -13,9 +13,9 @@
 
 /*
  * 画面幅が狭いときの、ヘッダーの寸法
- * 720pxと1100pxの境界は、Header.module.css の説明を参照
+ * 720pxと1040pxの境界は、Header.module.css の説明を参照
  */
-@media (max-width: 1099px) {
+@media (max-width: 1039px) {
   :root {
     /* アイコンだけにしたボタン、入力欄などの一辺 */
     --header-control-size: 2.5rem;
@@ -141,7 +141,7 @@ html .milkdown .ProseMirror {
  * 画面幅が狭いときは、サイドバーと並べても本文の幅が足りるように、左右の余白を減らす
  * Crepeは右にも120pxの余白を取る
  */
-@media (max-width: 1099px) {
+@media (max-width: 1039px) {
   html .milkdown .ProseMirror {
     padding-left: 56px;
     padding-right: 24px;

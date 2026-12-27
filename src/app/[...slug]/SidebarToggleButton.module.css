@@ -16,8 +16,8 @@
   background: var(--gray-alpha-100);
 }
 
-/* 中間（720px〜1099px）以下: ヘッダーのほかのボタンと大きさを揃える */
-@media (max-width: 1099px) {
+/* 中間（720px〜1039px）以下: ヘッダーのほかのボタンと大きさを揃える */
+@media (max-width: 1039px) {
   .button {
     width: var(--header-control-size);
     height: var(--header-control-size);
