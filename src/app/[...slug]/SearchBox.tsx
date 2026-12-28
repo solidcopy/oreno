@@ -3,22 +3,32 @@ import { useRouter } from "next/navigation";
 import { getCandidates } from "../actions";
 import { searchCandidates, type Candidate } from "@/lib/candidates";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
-import styles from "./PageJumpBox.module.css";
+import styles from "./SearchBox.module.css";
 
 // ファイル一覧の更新が終わっていないときに、取得し直すまでの待ち時間
 const RETRY_MS = 1000;
 
 /**
- * ヘッダー中央に置く、ページ名を入力してそのページへ移動するための入力欄と移動ボタン
+ * ヘッダー中央に置く、検索欄と検索ボタン
  *
  * 入力中は、文書にあるページやファイルを候補としてドロップダウンに表示する
  * 候補の絞り込みと並び順は、リンク設定モーダルのリンク先と同じ（searchCandidates）
- * 候補を選ぶ（クリック、キーボードでの選択、移動ボタン、Enter）と、そのページへ移動する
+ * 候補を選ぶ（クリック、キーボードで選択してEnter）と、そのページへ移動する
+ * 全文検索の結果は候補に含めない
+ *
+ * 検索ボタンと、候補を選んでいないときのEnterは、入力したキーワードの全文検索を実行して
+ * 検索結果画面を表示する（キーワードが空なら何もしない）
+ *
+ * initialInput は、最初から入力欄に入れておくキーワード（検索結果画面で、検索したキーワードを見せる）
  */
-export default function PageJumpBox() {
+export default function SearchBox({
+  initialInput = "",
+}: {
+  initialInput?: string;
+}) {
   const router = useRouter();
 
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialInput);
   // 候補の絞り込みに使う、確定済みの入力
   // 日本語入力の変換中（未確定）の文字列は含めないため、input とは別に持つ
   const [query, setQuery] = useState("");
@@ -116,12 +126,14 @@ export default function PageJumpBox() {
     }
   }
 
-  // 移動ボタンとEnterの動作
-  // 候補を選択していればそれに、していなければ先頭の候補に移動する
-  function moveToSelectedOrFirst() {
-    if (query.length === 0) return;
-    const candidate = candidates[activeIndex >= 0 ? activeIndex : 0];
-    if (candidate) moveTo(candidate);
+  // 全文検索を実行して、検索結果画面を表示する
+  // 入力はそのまま残す（検索結果画面の検索欄に、検索したキーワードを見せるため）
+  function runSearch() {
+    const keywords = input.trim();
+    if (keywords.length === 0) return;
+    setActiveIndex(-1);
+    inputRef.current?.blur();
+    router.push(`/.oreno/search?q=${encodeURIComponent(keywords)}`);
   }
 
   return (
@@ -147,8 +159,8 @@ export default function PageJumpBox() {
           type="text"
           className={styles.input}
           value={input}
-          placeholder="ページ名を入力して移動"
-          aria-label="移動先のページ名"
+          placeholder="検索"
+          aria-label="検索"
           role="combobox"
           aria-expanded={open}
           aria-controls={open ? "page-jump-candidates" : undefined}
@@ -176,7 +188,7 @@ export default function PageJumpBox() {
               listRef.current?.focus();
             } else if (e.key === "Enter") {
               e.preventDefault();
-              moveToSelectedOrFirst();
+              runSearch();
             } else if (e.key === "Escape") {
               setDismissed(true);
             }
@@ -249,8 +261,8 @@ export default function PageJumpBox() {
       <button
         type="button"
         className={styles.button}
-        aria-label="移動"
-        onClick={moveToSelectedOrFirst}
+        aria-label="検索を実行"
+        onClick={runSearch}
       >
         <svg
           width="18"
@@ -263,8 +275,8 @@ export default function PageJumpBox() {
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M4 10h12" />
-          <path d="M11 5l5 5-5 5" />
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="M12.6 12.6L17 17" />
         </svg>
       </button>
     </div>

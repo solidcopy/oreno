@@ -33,6 +33,11 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
   // await して中身を取り出す
   const { slug: encodedSlug } = await props.params;
 
+  // 検索結果から開いたときの、スクロール先の行番号（クエリ文字列 line）
+  const { line } = await props.searchParams;
+  const scrollLine =
+    typeof line === "string" && /^[1-9]\d*$/.test(line) ? Number(line) : undefined;
+
   // Next.js は URL のセグメントをパーセントエンコードされたまま渡してくる
   // （例: "あ" は "%E3%81%82"）
   // 日本語のファイル名をそのまま扱えるよう、検証より前にデコードする
@@ -85,6 +90,7 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
       initialMode={mode}
       sidebar={sidebar}
       folderEntries={folderEntries}
+      scrollLine={scrollLine}
     />
   );
 }

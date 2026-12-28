@@ -19,6 +19,7 @@ import styles from "./DocumentPage.module.css";
 import type { FolderEntries } from "@/lib/folder";
 import type { Mode, SidebarData } from "@/lib/userSettings";
 import { extractHeadings } from "@/lib/headings";
+import { findScrollTarget, toKey } from "@/lib/scrollTarget";
 import Sidebar from "./Sidebar/Sidebar";
 import Header, { type SaveStatus } from "./Header";
 import PageLocationButton from "./PageLocationButton";
@@ -69,6 +70,8 @@ type Props = {
   // サイドバーの表示・開閉の保存済みの設定
   sidebar: SidebarData;
   folderEntries: FolderEntries;
+  // 検索結果から開いたときの、スクロール先の行番号（なければ先頭から表示する）
+  scrollLine?: number;
 };
 
 // ヘッダーのボタンの中身
@@ -92,6 +95,7 @@ export default function DocumentPage({
   initialMode,
   sidebar,
   folderEntries,
+  scrollLine,
 }: Props) {
   const router = useRouter();
 
@@ -160,6 +164,67 @@ export default function DocumentPage({
 
   // 本文の領域（エディタはこの中にある）
   const mainRef = useRef<HTMLDivElement>(null);
+
+  // 検索結果から開いたとき、該当行を含むブロックの位置までスクロールする
+  // エディタは動的に読み込まれて描画が遅れるため、見付かるまで本文の変化を監視する
+  // 見付からないまま一定時間が過ぎたら、スクロールせずにあきらめる
+  // slugKey が変わるのは別のページに移ったときで、そのときはまた最初から探す
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !scrollLine) return;
+    const target = findScrollTarget(initialMarkdown, scrollLine);
+    if (!target) return;
+
+    // 描画された本文から、先頭が同じ文字列の要素を探す
+    // 同じ文字列のブロックが複数あるときは、文書の上から数えて同じ順番のものを選ぶ
+    function findElement(): Element | undefined {
+      const blocks = Array.from(
+        main!.querySelectorAll("p, h1, h2, h3, h4, h5, h6, pre, td, th"),
+      );
+      // 表のセルが段落を含む場合に、同じ文字列を二重に数えないよう、内側のブロックを持つ要素は除く
+      const elements = blocks.filter(
+        (element) =>
+          !blocks.some((other) => other !== element && element.contains(other)) &&
+          toKey(element.textContent ?? "") === target!.key,
+      );
+      return elements[target!.occurrence];
+    }
+
+    function scrollToTarget(): boolean {
+      const element = findElement();
+      if (!element) return false;
+      element.scrollIntoView({ block: "center" });
+      return true;
+    }
+
+    // 描画の途中や直後にレイアウトが変わると、スクロール位置がずれたり戻されたりすることがある
+    // そのため、見付けてからしばらくは、少し間をおいて同じ位置へ繰り返しスクロールする
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    function finish() {
+      for (const delay of [100, 400, 1000]) {
+        timers.push(setTimeout(scrollToTarget, delay));
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      if (scrollToTarget()) {
+        observer.disconnect();
+        finish();
+      }
+    });
+    if (scrollToTarget()) {
+      finish();
+    } else {
+      observer.observe(main, { childList: true, subtree: true });
+      timers.push(setTimeout(() => observer.disconnect(), 5000));
+    }
+    return () => {
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+    };
+    // 開き直したときだけ実行する。編集中の内容（markdown）には反応させない
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slugKey, scrollLine]);
 
   // 目次の項目がクリックされたとき、index 番目の見出しの位置までスクロールする
   // 目次と本文の見出しはどちらも文書の上からの順に並んでいるため、

@@ -36,7 +36,7 @@ description: Orenoのレイアウト切り替えの境界となる画面幅(PC/�
 3. 提案を現在の値と比べる。同じなら何も変えず、確認した値を報告して終わる。違うときは、新しい値と、どの状態が決め手になったか(`pc` と `mid` の中で最大の状態)をユーザーに示す
 4. 値が変わるときは、次のすべてに同じ値を反映する。見つけ方は `grep -rn "max-width: \(719\|1039\)px\|PHONE_QUERY" src`(数値は現在の値に置き換える)
    - `src/app/globals.css`(ヘッダーの寸法の変数、本文の余白)
-   - `src/app/[...slug]/` の `Header.module.css`、`DocumentPage.module.css`、`PageJumpBox.module.css`、`PageLocationButton.module.css`、`SidebarToggleButton.module.css`、`AppMenu.module.css`、`Sidebar/Sidebar.module.css`
+   - `src/app/[...slug]/` の `Header.module.css`、`DocumentPage.module.css`、`SearchBox.module.css`、`PageLocationButton.module.css`、`SidebarToggleButton.module.css`、`AppMenu.module.css`、`Sidebar/Sidebar.module.css`
    - `src/app/[...slug]/useSidebarState.ts` の `PHONE_QUERY`(スマホの境界のみ)
    - `Header.module.css` の説明コメント、`oreno-editor-ui` スキルの「レスポンシブ」の境界の値、このスキルの冒頭の現在値
 5. 反映したら、境界の前後で確かめる。iframeで境界の値と、その1px下の幅を開き、ヘッダーが1行(スマホなら2段)で、ボタンの名前が折り返されず、はみ出していないことをスクリーンショットで見る。手順2をもう一度実行して、提案が反映後の値と同じになることも確認する
@@ -44,6 +44,6 @@ description: Orenoのレイアウト切り替えの境界となる画面幅(PC/�
 
 # 測り方の限界
 
-- 測るのは、現在のレイアウトのCSSが作る幅である。ヘッダーに新しい要素を足したときは、先に実装してから測る。スクリプトが特定のクラス名(`Header-module` の `toolbar` と `rootLink`、`PageJumpBox-module` の `box`、`saveStatus`)に頼っているので、これらを改名したらスクリプトも直す
+- 測るのは、現在のレイアウトのCSSが作る幅である。ヘッダーに新しい要素を足したときは、先に実装してから測る。スクリプトが特定のクラス名(`Header-module` の `toolbar` と `rootLink`、`SearchBox-module` の `box`、`saveStatus`)に頼っているので、これらを改名したらスクリプトも直す
 - プロジェクト名は、スクリプトがページ上の表示を長い文字列に差し替えて測る(設定ファイルは書き換えない)。保存状態の文言も、最も幅のあるものに差し替える
 - 本文の幅の条件(`minBody`)は、サイドバーの最大幅の割合と、エディタの左右の余白から計算する。余白を変えたときは、スクリプトが読み取る値(`.ProseMirror` の左右のpadding)も変わるので、再度測る

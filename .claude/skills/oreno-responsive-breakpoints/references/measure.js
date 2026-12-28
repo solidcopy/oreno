@@ -59,7 +59,7 @@ await (async () => {
     const d = f.contentDocument;
     const toolbar = find(d, "Header", "toolbar");
     const name = find(d, "Header", "rootLink");
-    const box = find(d, "PageJumpBox", "box");
+    const box = find(d, "SearchBox", "box");
     // プロジェクト名は、上限に届く長さにそろえる
     name.textContent = "あ".repeat(60);
     name.style.maxWidth = `${nameCap}px`;

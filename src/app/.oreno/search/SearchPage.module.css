@@ -1,0 +1,34 @@
+.mark {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #ffe39a;
+  color: #171717;
+}
+
+/* 該当行の行全体がリンクだが、見た目はリンクに見せない */
+.hitLink {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 該当行のグループ（グレーの領域）を縦に並べる。グループの間が隙間になる */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.omitted {
+  padding: 0 0.875em;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mark {
+    background: #6b5400;
+    color: #ffffff;
+  }
+}

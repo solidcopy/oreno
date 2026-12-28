@@ -1,6 +1,6 @@
 ---
 name: oreno-editor-ui
-description: 文書編集UI(MarkdownEditor、DocumentPageなど)の機能仕様。表示/編集モードの切り替え、自動保存と保存状態、削除、ページの新規作成、文字修飾、リンク、画像、ページ移動の入力欄に関わるコードを実装・修正するときは参照してください。
+description: 文書編集UI(MarkdownEditor、DocumentPageなど)の機能仕様。表示/編集モードの切り替え、自動保存と保存状態、削除、ページの新規作成、文字修飾、リンク、画像、ヘッダーの検索欄(ページ移動の候補と検索の実行)に関わるコードを実装・修正するときは参照してください。
 ---
 
 # 参照先の案内
@@ -8,7 +8,7 @@ description: 文書編集UI(MarkdownEditor、DocumentPageなど)の機能仕様�
 このファイルには、文書編集UIの基本(モード、自動保存、新規作成)を書く。個別の編集機能は、作業内容に応じて次のファイルを読む。
 
 - 下線・上付き・下付き、数式の無効化、表のセル内改行、EnterとShift+Enterの挙動 → `references/text-decorations.md`
-- リンクの設定・解除、ヘッダーのページ移動の入力欄(候補のドロップダウンの仕様を含む) → `references/link.md`
+- リンクの設定・解除、ヘッダーの検索欄(候補のドロップダウンの仕様を含む) → `references/link.md`
 - 画像の挿入・変更 → `references/image.md`(候補のドロップダウンは `references/link.md` と共通の仕組みなので、あわせて読む)
 - 文書の先頭のフロントマター(`---` で囲んだ YAML)の入力・表示・保存 → `references/frontmatter.md`
 
@@ -69,7 +69,7 @@ description: 文書編集UI(MarkdownEditor、DocumentPageなど)の機能仕様�
 
 # レスポンシブ(ヘッダーとサイドバー)
 
-画面幅の判定はJavaScriptではなくCSSのメディアクエリで行う。境界は719px以下(スマホ)と1039px以下(中間)の2つで、`globals.css`、`Header.module.css`、`DocumentPage.module.css`、`Sidebar.module.css`、`PageJumpBox.module.css`、`PageLocationButton.module.css`、`SidebarToggleButton.module.css`、`AppMenu.module.css`、`useSidebarState.ts` に同じ値がある。変えるときはすべて合わせる。ヘッダーの表示内容を変えたあとの境界の測り直しと更新の手順は、`oreno-responsive-breakpoints` スキルを参照する。
+画面幅の判定はJavaScriptではなくCSSのメディアクエリで行う。境界は719px以下(スマホ)と1039px以下(中間)の2つで、`globals.css`、`Header.module.css`、`DocumentPage.module.css`、`Sidebar.module.css`、`SearchBox.module.css`、`PageLocationButton.module.css`、`SidebarToggleButton.module.css`、`AppMenu.module.css`、`useSidebarState.ts` に同じ値がある。変えるときはすべて合わせる。ヘッダーの表示内容を変えたあとの境界の測り直しと更新の手順は、`oreno-responsive-breakpoints` スキルを参照する。
 
 - ヘッダーの寸法は `globals.css` のCSS変数 `--header-height`(ヘッダーの高さ。サイドバー、スター、通知の位置の基準)と `--header-control-size`(アイコンだけにしたボタンや入力欄の一辺)で決める
 - ヘッダーの要素の幅: プロジェクト名は最大300px(収まらなければ末尾を省略)。画面名(`pageTitle`)は10em(メニューの画面で最長の9文字に1文字分の余白)。ページ移動の入力欄は最大24rem、最小10rem

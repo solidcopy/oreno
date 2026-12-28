@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import AppMenu from "./AppMenu";
 import styles from "./Header.module.css";
-import PageJumpBox from "./PageJumpBox";
+import SearchBox from "./SearchBox";
 import SidebarToggleButton from "./SidebarToggleButton";
 
 // 文書の保存の状態
@@ -13,7 +13,7 @@ export type SaveStatus = "idle" | "saved" | "saving" | "failed" | "new";
 /**
  * 全画面共通のヘッダー
  * 左から、サイドバーのオンオフボタン、ルートへのリンク（プロジェクト名）、画面の名前（pageTitle。省略可）、
- * 保存の状態（saveStatus）、ページ移動の入力欄（中央）、画面ごとのボタン（actions）、
+ * 保存の状態（saveStatus）、検索欄（中央）、画面ごとのボタン（actions）、
  * スターボタン（starButton）、アプリメニューの順に並べる
  *
  * 画面幅が狭いときの並べ替えは、Header.module.css のメディアクエリで行う
@@ -33,6 +33,7 @@ export default function Header({
   newPageActions,
   actions,
   starButton,
+  searchQuery,
 }: {
   // プロジェクト設定のプロジェクト名（未設定なら空文字）
   projectName: string;
@@ -57,6 +58,8 @@ export default function Header({
   // アプリメニューの左に置くスターボタン
   // 幅が広いときは文書の右上に固定し、スマホではヘッダーの1段目に並べる（位置は呼び出し側のCSSで決める）
   starButton?: ReactNode;
+  // 検索欄に最初から入れておく検索キーワード（検索結果画面で使う。省略すると空）
+  searchQuery?: string;
 }) {
   // プロジェクト名が設定されていればそちらを、未設定ならルートフォルダ名を表示する
   // 長いときの省略は CSS（text-overflow）で行う
@@ -112,7 +115,7 @@ export default function Header({
             </button>
           </div>
         )}
-        <PageJumpBox />
+        <SearchBox key={searchQuery} initialInput={searchQuery} />
         <div className={styles.spacerAfterJump} />
         <div className={styles.actions}>{actions}</div>
       </div>
