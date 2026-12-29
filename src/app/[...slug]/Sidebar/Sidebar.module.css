@@ -6,9 +6,8 @@
   align-self: flex-start;
   flex-shrink: 0;
   height: calc(100vh - var(--header-height));
-  /* 幅は Sidebar.tsx がインラインで --sidebar-width を指定して上書きする
-     ここの値は、プロパティの定義として置いてあるだけで、使われない */
-  --sidebar-width: 15rem;
+  /* 幅は Sidebar.tsx がインラインで --sidebar-width を指定する */
+  /*noinspection CssUnresolvedCustomProperty*/
   width: var(--sidebar-width);
 }
 

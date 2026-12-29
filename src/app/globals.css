@@ -65,6 +65,7 @@ body {
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
+  /*noinspection CssUnresolvedCustomProperty*/
   font-family:
     var(--font-noto-sans-jp), "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -101,10 +102,13 @@ a {
  * 詳細度を上げて読み込み順に関わらずこちらが確実に勝つようにしています。
  */
 html .milkdown {
+  /*noinspection CssUnresolvedCustomProperty*/
   --crepe-font-default:
     var(--font-noto-sans-jp), "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  /*noinspection CssUnresolvedCustomProperty*/
   --crepe-font-title:
     var(--font-noto-sans-jp), "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  /*noinspection CssUnresolvedCustomProperty*/
   --crepe-font-code: var(--font-plemol-jp), ui-monospace, monospace;
 
   /*
@@ -334,6 +338,7 @@ html .milkdown .ProseMirror blockquote {
  * baseTheme(0,1,0)より確実に高い。
  */
 html .milkdown .milkdown-code-block .cm-scroller {
+  /*noinspection CssUnresolvedCustomProperty*/
   font-family: var(--font-plemol-jp), ui-monospace, monospace;
 }
 
