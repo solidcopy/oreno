@@ -1,0 +1,5 @@
+# 文書の表や改行を書き換えないように、Markdownは整形しない
+*.md
+
+# Claude Codeの設定とスキル
+/.claude/
