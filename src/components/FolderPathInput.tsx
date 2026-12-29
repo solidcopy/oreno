@@ -49,7 +49,8 @@ export default function FolderPathInput({
   const [query, setQuery] = useState(value);
 
   // サーバーから取得したフォルダの一覧と、取得が終わったかどうか
-  const { files: folders, ready: foldersReady } = useCandidateFiles(listFolders);
+  const { files: folders, ready: foldersReady } =
+    useCandidateFiles(listFolders);
 
   // 入力欄またはドロップダウンにフォーカスがあるか
   const [focused, setFocused] = useState(false);

@@ -9,7 +9,8 @@ import { MoveIcon, NewPageIcon } from "./HeaderIcons";
 import { hasDotSegment } from "@/lib/dotPath";
 import { encodeUrlPath } from "@/lib/encodeUrlPath";
 
-const DOT_PATH_ERROR = "\".\" から始まる名前のフォルダやファイルにはページを作成できません。";
+const DOT_PATH_ERROR =
+  '"." から始まる名前のフォルダやファイルにはページを作成できません。';
 
 // 入力が止まってからこの時間が経つまでは、既存ファイルとの重複チェックを行わない
 // キー入力のたびに毎回サーバーへ問い合わせると無駄なリクエストが増えるため、
@@ -93,7 +94,9 @@ export default function PageLocationButton({
 
     const token = ++existsCheckToken.current;
     existsCheckTimer.current = setTimeout(() => {
-      const segments = trimmed.split("/").filter((segment) => segment.length > 0);
+      const segments = trimmed
+        .split("/")
+        .filter((segment) => segment.length > 0);
       void checkDocumentExists(segments).then((exists) => {
         // 確認結果が返ってくるまでの間にさらに入力が進んでいたら、古い結果は無視する
         if (token !== existsCheckToken.current) return;
@@ -107,7 +110,10 @@ export default function PageLocationButton({
     setPath(value);
     setError(null);
 
-    const segments = value.trim().split("/").filter((segment) => segment.length > 0);
+    const segments = value
+      .trim()
+      .split("/")
+      .filter((segment) => segment.length > 0);
     if (hasDotSegment(segments)) {
       setError(DOT_PATH_ERROR);
       return;
@@ -188,7 +194,9 @@ export default function PageLocationButton({
         <div
           className={styles.popover}
           role="dialog"
-          aria-label={isMove ? "移動するページのパスを入力" : "新しいページのパスを入力"}
+          aria-label={
+            isMove ? "移動するページのパスを入力" : "新しいページのパスを入力"
+          }
         >
           <label htmlFor="pagePath" className={styles.popoverLabel}>
             {isMove ? "移動するページのパス" : "新しいページのパス"}
@@ -199,7 +207,9 @@ export default function PageLocationButton({
               ref={focusPathInput}
               type="text"
               className={
-                error ? `${styles.pathInput} ${styles.pathInputInvalid}` : styles.pathInput
+                error
+                  ? `${styles.pathInput} ${styles.pathInputInvalid}`
+                  : styles.pathInput
               }
               value={path}
               onChange={handlePathChange}
@@ -211,7 +221,11 @@ export default function PageLocationButton({
           </div>
           {error && <p className={styles.popoverError}>{error}</p>}
           <div className={styles.popoverActions}>
-            <button type="button" className={docStyles.button} onClick={handleClose}>
+            <button
+              type="button"
+              className={docStyles.button}
+              onClick={handleClose}
+            >
               キャンセル
             </button>
             <button

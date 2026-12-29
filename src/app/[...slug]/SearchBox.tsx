@@ -207,7 +207,9 @@ export default function SearchBox({
             role="listbox"
             aria-label="移動先の候補"
             aria-activedescendant={
-              activeIndex >= 0 ? `page-jump-candidate-${activeIndex}` : undefined
+              activeIndex >= 0
+                ? `page-jump-candidate-${activeIndex}`
+                : undefined
             }
             // Tabキーの移動では止まらず、下キーのときだけフォーカスを受ける
             tabIndex={-1}

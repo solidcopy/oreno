@@ -52,7 +52,10 @@ function collectHeadings(node: MdNode, result: Heading[]): void {
  * フロントマターとして読み込んで対象から外している
  */
 export function extractHeadings(markdown: string): Heading[] {
-  const tree = unified().use(remarkParse).use(remarkFrontmatter).parse(markdown) as MdNode;
+  const tree = unified()
+    .use(remarkParse)
+    .use(remarkFrontmatter)
+    .parse(markdown) as MdNode;
   const result: Heading[] = [];
   collectHeadings(tree, result);
   return result;

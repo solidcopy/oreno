@@ -2,10 +2,7 @@ import { connection } from "next/server";
 import { getRootDirName } from "@/lib/docPath";
 import { listAllPages } from "@/lib/folder";
 import { loadProjectSettings } from "@/lib/projectSettings";
-import {
-  loadOrderSetting,
-  loadSidebarData,
-} from "@/lib/userSettings";
+import { loadOrderSetting, loadSidebarData } from "@/lib/userSettings";
 import AllPagesPage from "./AllPagesPage";
 
 // "/.oreno/all_pages" は静的なセグメントなので、

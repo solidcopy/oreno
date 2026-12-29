@@ -37,7 +37,8 @@ export async function GET(
     // contentType() はスラッシュを含む文字列を MIME タイプそのものと解釈してしまうため、
     // パスを渡せる lookup() で引き、文字コード付きの Content-Type は contentType() で作る
     const mimeType = mime.lookup(filePath);
-    const contentType = (mimeType && mime.contentType(mimeType)) || "application/octet-stream";
+    const contentType =
+      (mimeType && mime.contentType(mimeType)) || "application/octet-stream";
     // ファイル全体をメモリに読み込まず、読めた分から順にレスポンスへ流す
     // createReadStream は Node.js のストリームなので、Response が受け取れる Web のストリームに変換する
     const body = Readable.toWeb(createReadStream(filePath)) as ReadableStream;

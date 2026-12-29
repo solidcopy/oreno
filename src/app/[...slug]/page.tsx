@@ -36,7 +36,9 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
   // 検索結果から開いたときの、スクロール先の行番号（クエリ文字列 line）
   const { line } = await props.searchParams;
   const scrollLine =
-    typeof line === "string" && /^[1-9]\d*$/.test(line) ? Number(line) : undefined;
+    typeof line === "string" && /^[1-9]\d*$/.test(line)
+      ? Number(line)
+      : undefined;
 
   // Next.js は URL のセグメントをパーセントエンコードされたまま渡してくる
   // （例: "あ" は "%E3%81%82"）
@@ -74,7 +76,10 @@ export default async function DocumentRoute(props: PageProps<"/[...slug]">) {
   const mode = await loadMode();
   const sidebar = await loadSidebarData();
   // サイドバーの「ページ」に最初に表示する、表示中のページがあるフォルダの中身
-  const folderEntries = await listFolder(slug.slice(0, -1), await loadOrderSetting());
+  const folderEntries = await listFolder(
+    slug.slice(0, -1),
+    await loadOrderSetting(),
+  );
 
   // ここから先は Client Component（"use client" がついたコンポーネント）に処理を渡す
   // 表示/編集の切り替えのようなブラウザ上でのインタラクションは

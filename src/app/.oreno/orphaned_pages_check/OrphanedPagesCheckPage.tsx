@@ -107,58 +107,64 @@ export default function OrphanedPagesCheckPage({
             {check.status === "done" &&
               check.orphanedPages.length === 0 &&
               check.orphanedImages.length === 0 && (
-              <div className={result.status} role="status">
-                <svg
-                  className={result.okIcon}
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M8 12.5l3 3 5-6" />
-                </svg>
-                <span className={result.statusTitle}>
-                  孤立ページは見付かりませんでした
-                </span>
-              </div>
-            )}
+                <div className={result.status} role="status">
+                  <svg
+                    className={result.okIcon}
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M8 12.5l3 3 5-6" />
+                  </svg>
+                  <span className={result.statusTitle}>
+                    孤立ページは見付かりませんでした
+                  </span>
+                </div>
+              )}
 
             {check.status === "done" &&
               (check.orphanedPages.length > 0 ||
                 check.orphanedImages.length > 0) && (
-              <>
-                <p className={result.summary}>
-                  チェック完了: {check.orphanedPages.length}件の孤立ページと
-                  {check.orphanedImages.length}件の未参照の画像が見付かりました
-                </p>
-                {/* ページと画像を混ぜて、パスの昇順に並べる */}
-                {[
-                  ...check.orphanedPages.map((orphanedPage) => ({
-                    path: orphanedPage.pagePath,
-                    card: (
-                      <OrphanedPageCard
-                        key={orphanedPage.pagePath}
-                        orphanedPage={orphanedPage}
-                      />
-                    ),
-                  })),
-                  ...check.orphanedImages.map((imagePath) => ({
-                    path: imagePath,
-                    card: (
-                      <OrphanedImageCard key={imagePath} imagePath={imagePath} />
-                    ),
-                  })),
-                ]
-                  .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
-                  .map((item) => item.card)}
-              </>
-            )}
+                <>
+                  <p className={result.summary}>
+                    チェック完了: {check.orphanedPages.length}件の孤立ページと
+                    {check.orphanedImages.length}
+                    件の未参照の画像が見付かりました
+                  </p>
+                  {/* ページと画像を混ぜて、パスの昇順に並べる */}
+                  {[
+                    ...check.orphanedPages.map((orphanedPage) => ({
+                      path: orphanedPage.pagePath,
+                      card: (
+                        <OrphanedPageCard
+                          key={orphanedPage.pagePath}
+                          orphanedPage={orphanedPage}
+                        />
+                      ),
+                    })),
+                    ...check.orphanedImages.map((imagePath) => ({
+                      path: imagePath,
+                      card: (
+                        <OrphanedImageCard
+                          key={imagePath}
+                          imagePath={imagePath}
+                        />
+                      ),
+                    })),
+                  ]
+                    .sort((a, b) =>
+                      a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
+                    )
+                    .map((item) => item.card)}
+                </>
+              )}
           </div>
         </div>
       </div>

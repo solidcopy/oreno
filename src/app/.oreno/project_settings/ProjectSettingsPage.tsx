@@ -167,7 +167,9 @@ export default function ProjectSettingsPage({
                   追加
                 </button>
               </form>
-              {folderError && <p className={styles.folderError}>{folderError}</p>}
+              {folderError && (
+                <p className={styles.folderError}>{folderError}</p>
+              )}
 
               {/* size={5} で5件分の高さになり、それ以上はスクロールする
                   select は複数選択にしない限り、1つだけ選べる */}

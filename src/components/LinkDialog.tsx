@@ -234,7 +234,9 @@ export default function LinkDialog({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => selectCandidate(candidate)}
                   >
-                    <span className={styles.candidateName}>{candidate.name}</span>
+                    <span className={styles.candidateName}>
+                      {candidate.name}
+                    </span>
                     <span className={styles.candidateDir}>{candidate.dir}</span>
                   </li>
                 ))}

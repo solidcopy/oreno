@@ -213,7 +213,9 @@ export default function ImageDialog({ initial, onSubmit, onCancel }: Props) {
                 role="listbox"
                 aria-label="画像パスの候補"
                 aria-activedescendant={
-                  activeIndex >= 0 ? `image-candidate-${activeIndex}` : undefined
+                  activeIndex >= 0
+                    ? `image-candidate-${activeIndex}`
+                    : undefined
                 }
                 // Tabキーの移動では止まらず、下キーのときだけフォーカスを受ける
                 tabIndex={-1}
@@ -243,7 +245,9 @@ export default function ImageDialog({ initial, onSubmit, onCancel }: Props) {
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => selectCandidate(candidate)}
                   >
-                    <span className={styles.candidateName}>{candidate.name}</span>
+                    <span className={styles.candidateName}>
+                      {candidate.name}
+                    </span>
                     <span className={styles.candidateDir}>{candidate.dir}</span>
                   </li>
                 ))}

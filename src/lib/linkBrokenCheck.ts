@@ -58,7 +58,11 @@ export async function findBrokenLinks(
 /**
  * リンクのある行全体を、リンクの前・リンク・リンクの後に分けて返す
  */
-function excerpt(source: string, start: ExtractedLink["start"], end: ExtractedLink["end"]) {
+function excerpt(
+  source: string,
+  start: ExtractedLink["start"],
+  end: ExtractedLink["end"],
+) {
   // column は行頭を 1 とした桁なので、行頭の位置は start.offset から逆算できる
   const lineStart = start.offset - (start.column - 1);
   const newline = source.indexOf("\n", end.offset);
@@ -72,7 +76,6 @@ function excerpt(source: string, start: ExtractedLink["start"], end: ExtractedLi
     after: source.slice(end.offset, lineEnd).replace(/\r$/, ""),
   };
 }
-
 
 /**
  * リンク先が存在しないかどうかを返す

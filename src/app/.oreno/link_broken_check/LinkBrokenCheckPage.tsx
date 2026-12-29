@@ -89,7 +89,9 @@ export default function LinkBrokenCheckPage({
                   <span className={result.dot} />
                 </div>
                 <div className={result.statusText}>
-                  <span className={result.statusTitle}>リンクチェック中です…</span>
+                  <span className={result.statusTitle}>
+                    リンクチェック中です…
+                  </span>
                   <span className={result.statusSub}>
                     リンクの整合性を調べています。完了すると結果が表示されます。
                   </span>
@@ -127,7 +129,8 @@ export default function LinkBrokenCheckPage({
             {check.status === "done" && check.brokenLinks.length > 0 && (
               <>
                 <p className={result.summary}>
-                  チェック完了: {check.brokenLinks.length}件のエラーが見付かりました
+                  チェック完了: {check.brokenLinks.length}
+                  件のエラーが見付かりました
                 </p>
                 {check.brokenLinks.map((brokenLink, index) => (
                   <BrokenLinkCard key={index} brokenLink={brokenLink} />

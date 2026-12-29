@@ -10,7 +10,13 @@ import {
   codeBlockSchema,
   paragraphSchema,
 } from "@milkdown/kit/preset/commonmark";
-import { $node, $nodeSchema, $prose, $remark, $view } from "@milkdown/kit/utils";
+import {
+  $node,
+  $nodeSchema,
+  $prose,
+  $remark,
+  $view,
+} from "@milkdown/kit/utils";
 import remarkFrontmatter from "remark-frontmatter";
 
 /**
@@ -35,7 +41,7 @@ import remarkFrontmatter from "remark-frontmatter";
  */
 
 /** フロントマターのノード */
-const frontmatterSchema =$nodeSchema("frontmatter", () => ({
+const frontmatterSchema = $nodeSchema("frontmatter", () => ({
   content: "text*",
   marks: "",
   code: true,
@@ -229,7 +235,9 @@ const frontmatterInputPlugin = $prose((ctx) => {
         slice.content.forEach((node) => {
           if (node.type === frontmatterType) {
             changed = true;
-            nodes.push(codeBlockType.create({ language: "yaml" }, node.content));
+            nodes.push(
+              codeBlockType.create({ language: "yaml" }, node.content),
+            );
           } else {
             nodes.push(node);
           }

@@ -50,7 +50,10 @@ function groupUnderline(parent: MdNode) {
         (c, j) => j > i && c.type === "html" && c.value?.trim() === "</u>",
       );
       if (end !== -1) {
-        result.push({ type: "underline", children: children.slice(i + 1, end) });
+        result.push({
+          type: "underline",
+          children: children.slice(i + 1, end),
+        });
         i = end;
         continue;
       }
@@ -71,8 +74,7 @@ const stringifyUnderline: Handle = (
   _parent,
   state,
   info,
-) =>
-  `<u>${state.containerPhrasing(node, info)}</u>`;
+) => `<u>${state.containerPhrasing(node, info)}</u>`;
 
 /** 書き出し時に stringifyUnderline を使うようにする設定 */
 const underlineStringifyHandler: MilkdownPlugin = (ctx) => () => {
@@ -138,10 +140,7 @@ export const underlineKeymap = $useKeymap("underlineKeymap", {
  */
 const underlineInputRule: MilkdownPlugin = (ctx) => async () => {
   await ctx.wait(SchemaReady);
-  const rule = markRule(
-    /(?<![\w:/])__([^_]+?)__$/,
-    underlineSchema.type(ctx),
-  );
+  const rule = markRule(/(?<![\w:/])__([^_]+?)__$/, underlineSchema.type(ctx));
   ctx.update(inputRulesCtx, (rules) => [rule, ...rules]);
   return () => {
     ctx.update(inputRulesCtx, (rules) => rules.filter((r) => r !== rule));

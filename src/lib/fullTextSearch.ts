@@ -60,7 +60,9 @@ export async function searchPages(
   if (keywords.length === 0) return [];
 
   // キーワードごとの判定用。"g" を付けないので、test を何度呼んでも状態を持たない
-  const each = keywords.map((keyword) => new RegExp(escapeRegExp(keyword), "i"));
+  const each = keywords.map(
+    (keyword) => new RegExp(escapeRegExp(keyword), "i"),
+  );
   // 強調する範囲を求める用。長いキーワードを先に試し、重なるときは長い方を優先する
   const all = new RegExp(
     [...keywords]
@@ -87,7 +89,8 @@ export async function searchPages(
     for (const [index, rawLine] of source.split("\n").entries()) {
       const text = rawLine.replace(/\r$/, "");
       const ranges = [...text.matchAll(all)].map(
-        (match) => [match.index, match.index + match[0].length] as [number, number],
+        (match) =>
+          [match.index, match.index + match[0].length] as [number, number],
       );
       if (ranges.length === 0) continue;
       if (hits.length === MAX_HITS_PER_PAGE) {

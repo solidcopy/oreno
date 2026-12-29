@@ -5,8 +5,7 @@ import { normalizeFolderPath } from "@/lib/folderPath";
 import { saveProjectSettings } from "@/lib/projectSettings";
 
 export type SaveProjectSettingsResult =
-  | { ok: true }
-  | { ok: false; message: string };
+  { ok: true } | { ok: false; message: string };
 
 export async function saveProjectSettingsAction(
   projectName: string,

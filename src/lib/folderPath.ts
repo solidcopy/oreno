@@ -23,7 +23,8 @@ export function normalizeFolderPath(input: string): string | null {
   const segments = folder.split("/");
   if (segments.some((segment) => segment === "")) return null;
   if (hasDotSegment(segments)) return null;
-  if (segments.some((segment) => INVALID_SEGMENT_CHARS.test(segment))) return null;
+  if (segments.some((segment) => INVALID_SEGMENT_CHARS.test(segment)))
+    return null;
   return "/" + segments.join("/");
 }
 

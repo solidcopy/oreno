@@ -149,9 +149,9 @@
   word-break: break-all;
 }
 
-  .pageLink {
-    color: #8ab4f8;
-  }
+.pageLink {
+  color: #8ab4f8;
+}
 
 @media (prefers-color-scheme: dark) {
   .okIcon {

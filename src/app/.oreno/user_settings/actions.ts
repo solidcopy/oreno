@@ -12,8 +12,7 @@ import {
 } from "@/lib/userSettings";
 
 export type SaveUserSettingsResult =
-  | { ok: true }
-  | { ok: false; message: string };
+  { ok: true } | { ok: false; message: string };
 
 export async function saveUserSettingsAction(
   order: OrderSetting,

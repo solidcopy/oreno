@@ -66,7 +66,10 @@ export async function prepareImageImport(
     settings.handleSameFilename === "append-timestamp" &&
     (await imageFileExists(pageSlug, initialPath))
   ) {
-    const name = appendTimestampToFileName(fileName, formatTimestamp(new Date()));
+    const name = appendTimestampToFileName(
+      fileName,
+      formatTimestamp(new Date()),
+    );
     initialPath = `${folder}/${name}`;
   }
 

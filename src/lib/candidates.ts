@@ -30,10 +30,7 @@ type Rank = 0 | 1 | 2;
  * リンク先は "/" から始まる絶対形式で入力されることが多いので、
  * 相対パスとの比較（条件1、2）では先頭の "/" を1つ取り除いた入力を使う
  */
-export function searchCandidates(
-  files: string[],
-  input: string,
-): Candidate[] {
+export function searchCandidates(files: string[], input: string): Candidate[] {
   const query = input.toLowerCase();
   const pathQuery = query.startsWith("/") ? query.slice(1) : query;
 
@@ -60,7 +57,8 @@ export function searchCandidates(
         path: file,
         name,
         dir: slash === -1 ? "." : file.slice(0, slash),
-        link: "/" + (file.endsWith(".md") ? file.slice(0, -".md".length) : file),
+        link:
+          "/" + (file.endsWith(".md") ? file.slice(0, -".md".length) : file),
       },
     });
   }

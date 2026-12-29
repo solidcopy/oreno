@@ -173,7 +173,9 @@ export default function UserSettingsPage({
               </div>
 
               <fieldset className={styles.fieldset}>
-                <legend className={form.label}>画像パスのデフォルトフォルダ</legend>
+                <legend className={form.label}>
+                  画像パスのデフォルトフォルダ
+                </legend>
                 <label className={styles.radio}>
                   <input
                     type="radio"

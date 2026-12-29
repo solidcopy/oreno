@@ -41,7 +41,8 @@ export function findLinkAtCursor(
   let runStart = -1;
   parent.forEach((node, offset) => {
     const isSameLink = node.marks.some(
-      (mark) => mark.type === linkType && mark.attrs.href === linkMark.attrs.href,
+      (mark) =>
+        mark.type === linkType && mark.attrs.href === linkMark.attrs.href,
     );
     const nodeFrom = parentStart + offset;
     const nodeTo = nodeFrom + node.nodeSize;
@@ -67,7 +68,10 @@ export function findLinkAtCursor(
  * - テキストを選択中: 選択範囲が対象。初期値は両方とも選択中のテキスト
  * - それ以外: カーソル位置への挿入。初期値は両方とも空欄
  */
-export function getLinkTarget(view: EditorView, linkType: MarkType): LinkTarget {
+export function getLinkTarget(
+  view: EditorView,
+  linkType: MarkType,
+): LinkTarget {
   const { state } = view;
   const { from, to, empty } = state.selection;
 

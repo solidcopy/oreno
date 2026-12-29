@@ -26,7 +26,8 @@ type Props = {
   onCancel: () => void;
 };
 
-const OVERWRITE_MESSAGE = "すでに同じパスにファイルがあります。上書きしますか？";
+const OVERWRITE_MESSAGE =
+  "すでに同じパスにファイルがあります。上書きしますか？";
 
 /**
  * ドロップされた画像を文書セットへインポートするときの、保存先などを設定するモーダル
@@ -228,7 +229,10 @@ export default function ImageImportDialog({
           )}
         </div>
         <div className={styles.field}>
-          <label htmlFor="image-import-dialog-title-input" className={styles.label}>
+          <label
+            htmlFor="image-import-dialog-title-input"
+            className={styles.label}
+          >
             タイトル
           </label>
           <input

@@ -28,7 +28,10 @@ type SearchState =
   | { status: "failed" };
 
 // 終わった検索の結果。どのキーワードの結果かを一緒に持つ
-type Finished = { query: string } & Exclude<SearchState, { status: "searching" }>;
+type Finished = { query: string } & Exclude<
+  SearchState,
+  { status: "searching" }
+>;
 
 export default function SearchPage({
   rootDirName,

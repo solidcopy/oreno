@@ -94,7 +94,9 @@ function compareByOrder(
 
   return (a, b) => {
     if (order === "by-name") {
-      return compareNames(a.name, b.name) || kindRank(a.kind) - kindRank(b.kind);
+      return (
+        compareNames(a.name, b.name) || kindRank(a.kind) - kindRank(b.kind)
+      );
     }
     return kindRank(a.kind) - kindRank(b.kind) || compareNames(a.name, b.name);
   };

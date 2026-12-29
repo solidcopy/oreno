@@ -7,8 +7,7 @@ import { isImageFile } from "@/lib/imageFile";
  */
 
 export type ResolveImagePathResult =
-  | { ok: true; slug: string[] }
-  | { ok: false; message: string };
+  { ok: true; slug: string[] } | { ok: false; message: string };
 
 /**
  * 画像パスの入力を、文書ルートからのファイルのパス（セグメントの配列）に解決する

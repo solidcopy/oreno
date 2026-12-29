@@ -277,7 +277,9 @@ export default function MarkdownEditor({
     // リンク設定モーダルを開く
     // 開いた時点の選択範囲から、置き換える対象とモーダルの初期値を求める
     const openLinkDialog = (ctx: Ctx) => {
-      setLinkTarget(getLinkTarget(ctx.get(editorViewCtx), linkSchema.type(ctx)));
+      setLinkTarget(
+        getLinkTarget(ctx.get(editorViewCtx), linkSchema.type(ctx)),
+      );
     };
 
     const crepe = new Crepe({
@@ -464,8 +466,14 @@ export default function MarkdownEditor({
         onChangeRef.current?.(crepe.getMarkdown());
       }, 50);
     };
-    containerRef.current.addEventListener("compositionstart", handleCompositionStart);
-    containerRef.current.addEventListener("compositionend", handleCompositionEnd);
+    containerRef.current.addEventListener(
+      "compositionstart",
+      handleCompositionStart,
+    );
+    containerRef.current.addEventListener(
+      "compositionend",
+      handleCompositionEnd,
+    );
 
     // Mod+K でリンク設定モーダルを開き、Mod+Alt+K でリンクを解除する
     // Mod+P で画像挿入モーダルを開く（ブラウザの印刷より優先する）
@@ -539,7 +547,9 @@ export default function MarkdownEditor({
       e.stopPropagation();
       // ドロップ位置を示す水平線（ドロップカーソル）は、エディタ本体が drop を受け取って消す
       // ここで止めてしまうと消えずに残るため、同じ後始末をする dragend を代わりに送る
-      crepe.editor.ctx.get(editorViewCtx).dom.dispatchEvent(new DragEvent("dragend"));
+      crepe.editor.ctx
+        .get(editorViewCtx)
+        .dom.dispatchEvent(new DragEvent("dragend"));
       // 単一の画像ファイル以外は無視する
       const files = e.dataTransfer?.files;
       if (files?.length !== 1 || !isImageFile(files[0].name)) return;
@@ -547,7 +557,10 @@ export default function MarkdownEditor({
       // 保存の完了を待つ間にカーソルなどが動いても挿入位置がずれないよう、
       // ドロップした座標から求めた位置を先に控えておく
       const view = crepe.editor.ctx.get(editorViewCtx);
-      const dropPos = view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos;
+      const dropPos = view.posAtCoords({
+        left: e.clientX,
+        top: e.clientY,
+      })?.pos;
       startImportRef.current(files[0], dropPos);
     };
     // ポインタの種類はドラッグがエディタに入った時点（dragenter）でも決まるため、
@@ -722,7 +735,12 @@ export default function MarkdownEditor({
     <>
       <div
         ref={containerRef}
-        style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          minHeight: 0,
+        }}
       />
       {/* モーダルは document.body の直下に描画されるため、ここに置いても
           エディタの表示領域には影響しない */}

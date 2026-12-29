@@ -196,7 +196,10 @@ export async function setStarred(
   try {
     await setPageStarred(slugToUrlPath(slug), starred);
   } catch (error) {
-    return { ok: false, message: `スターの更新に失敗しました: ${String(error)}` };
+    return {
+      ok: false,
+      message: `スターの更新に失敗しました: ${String(error)}`,
+    };
   }
 
   // ブラウザ側には、移動前に取得した描画結果（スター無しの状態）がキャッシュされている
@@ -308,9 +311,7 @@ export async function setShowPagesSetting(
  * サイドバーの「目次」の一覧を開いているかどうかを保存する
  * 保存できた場合は ok: true を返す
  */
-export async function setShowTocSetting(
-  show: boolean,
-): Promise<ActionResult> {
+export async function setShowTocSetting(show: boolean): Promise<ActionResult> {
   try {
     await setShowToc(show);
   } catch (error) {

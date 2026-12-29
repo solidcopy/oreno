@@ -24,11 +24,7 @@ import Sidebar from "./Sidebar/Sidebar";
 import Header, { type SaveStatus } from "./Header";
 import PageLocationButton from "./PageLocationButton";
 import { useSidebarState } from "./useSidebarState";
-import {
-  EditIcon,
-  TrashIcon,
-  ViewIcon,
-} from "./HeaderIcons";
+import { EditIcon, TrashIcon, ViewIcon } from "./HeaderIcons";
 import {
   saveDocument,
   deleteDocument,
@@ -184,8 +180,9 @@ export default function DocumentPage({
       // 表のセルが段落を含む場合に、同じ文字列を二重に数えないよう、内側のブロックを持つ要素は除く
       const elements = blocks.filter(
         (element) =>
-          !blocks.some((other) => other !== element && element.contains(other)) &&
-          toKey(element.textContent ?? "") === target!.key,
+          !blocks.some(
+            (other) => other !== element && element.contains(other),
+          ) && toKey(element.textContent ?? "") === target!.key,
       );
       return elements[target!.occurrence];
     }
@@ -230,7 +227,9 @@ export default function DocumentPage({
   // 目次と本文の見出しはどちらも文書の上からの順に並んでいるため、
   // 本文の中の見出し要素を順番で探せば対応する要素が見つかる
   function handleSelectHeading(index: number) {
-    const elements = mainRef.current?.querySelectorAll("h1, h2, h3, h4, h5, h6");
+    const elements = mainRef.current?.querySelectorAll(
+      "h1, h2, h3, h4, h5, h6",
+    );
     elements?.[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
     // スマホでは、サイドバーが本文に重なっているので、見出しに移動したら閉じる
     sidebarState.closeDrawer();
@@ -381,7 +380,8 @@ export default function DocumentPage({
   // 失敗したときは、新規作成の画面のまま失敗のメッセージを出す
   async function handleCreate() {
     // onChange は編集から少し遅れて呼ばれるため、エディタから直接内容を取り出す
-    const content = editorRef.current?.getMarkdown() ?? latestMarkdownRef.current;
+    const content =
+      editorRef.current?.getMarkdown() ?? latestMarkdownRef.current;
     setCreating(true);
     setError(null);
 
@@ -503,7 +503,10 @@ export default function DocumentPage({
                 className={`${styles.modeButton} ${styles.headerButton}`}
                 onClick={handleEdit}
               >
-                <ButtonContent icon={<EditIcon />} label="編集モードに切り替え" />
+                <ButtonContent
+                  icon={<EditIcon />}
+                  label="編集モードに切り替え"
+                />
               </button>
               <PageLocationButton slug={slug} purpose="move" />
               <button
@@ -525,7 +528,10 @@ export default function DocumentPage({
                   onClick={handleSwitchToView}
                   disabled={deleting}
                 >
-                  <ButtonContent icon={<ViewIcon />} label="表示モードに切り替え" />
+                  <ButtonContent
+                    icon={<ViewIcon />}
+                    label="表示モードに切り替え"
+                  />
                 </button>
               )}
               {exists && (

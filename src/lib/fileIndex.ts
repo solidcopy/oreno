@@ -152,7 +152,9 @@ function applyToFiles(files: Set<string>, { kind, file }: PendingChange) {
 function scanOnce(state: FileIndexState): Promise<void> {
   state.scanning ??= scan(state)
     // 失敗しても、未処理の拒否でプロセスが落ちないようにする
-    .catch((error) => console.error("ファイル一覧のスキャンに失敗しました", error))
+    .catch((error) =>
+      console.error("ファイル一覧のスキャンに失敗しました", error),
+    )
     .finally(() => {
       state.scanning = null;
     });
@@ -209,7 +211,9 @@ function isLinkable(segments: string[]): boolean {
   const last = segments[segments.length - 1];
   if (last.endsWith(".md")) {
     const name = last.slice(0, -".md".length);
-    return name !== "" && resolveDocPath([...segments.slice(0, -1), name]) !== null;
+    return (
+      name !== "" && resolveDocPath([...segments.slice(0, -1), name]) !== null
+    );
   }
   return resolveFilePath(segments) !== null;
 }

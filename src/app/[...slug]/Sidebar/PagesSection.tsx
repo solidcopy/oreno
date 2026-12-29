@@ -87,7 +87,9 @@ export default function PagesSection({
                   <button
                     type="button"
                     className={styles.entryButton}
-                    onClick={() => void handleOpenFolder([...shownFolder, name])}
+                    onClick={() =>
+                      void handleOpenFolder([...shownFolder, name])
+                    }
                   >
                     <FolderEntryIcon />
                     <span className={styles.entryName}>{name}</span>

@@ -19,7 +19,9 @@ const selectAll = (files: string[]) => files;
  * ready は、取得が終わったかどうか
  * 取得に失敗したときは、候補が空のまま ready になる
  */
-export function useCandidateFiles(select: (files: string[]) => string[] = selectAll) {
+export function useCandidateFiles(
+  select: (files: string[]) => string[] = selectAll,
+) {
   const [files, setFiles] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
