@@ -36,7 +36,7 @@ export function useCandidateFiles(select: (files: string[]) => string[] = select
           setReady(true);
         }
         if (!result.ready || result.scanning) {
-          timer = setTimeout(() => load(false), RETRY_MS);
+          timer = setTimeout(() => void load(false), RETRY_MS);
         }
       } catch {
         // 取得に失敗したときは、候補が空のものとして扱う

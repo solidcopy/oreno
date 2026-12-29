@@ -5,7 +5,7 @@ import {
   remarkStringifyOptionsCtx,
 } from "@milkdown/kit/core";
 import type { MilkdownPlugin } from "@milkdown/kit/ctx";
-import type { Handle } from "mdast-util-to-markdown";
+import type { Handle, State } from "mdast-util-to-markdown";
 import { markRule } from "@milkdown/kit/prose";
 import { toggleMark } from "@milkdown/kit/prose/commands";
 import {
@@ -27,6 +27,9 @@ import {
 
 // mdast のノードのうち、このファイルで扱う部分だけの型
 type MdNode = { type: string; value?: string; children?: MdNode[] };
+
+// containerPhrasing に渡せる、文中の要素を子に持つノードの型
+type PhrasingParent = Parameters<State["containerPhrasing"]>[0];
 
 /**
  * 同じ親の子の並びから、<u> と </u> の対を探して underline ノードにまとめる
@@ -59,11 +62,16 @@ function groupUnderline(parent: MdNode) {
 
 /** 読み込み時に <u>…</u> を underline ノードへ変換する remark プラグイン */
 const remarkUnderline = $remark("remarkUnderline", () => () => (tree) => {
-  groupUnderline(tree as MdNode);
+  groupUnderline(tree);
 });
 
 /** underline ノードを <u>…</u> の文字列にする書き出し処理 */
-const stringifyUnderline: Handle = (node, _parent, state, info) =>
+const stringifyUnderline: Handle = (
+  node: PhrasingParent,
+  _parent,
+  state,
+  info,
+) =>
   `<u>${state.containerPhrasing(node, info)}</u>`;
 
 /** 書き出し時に stringifyUnderline を使うようにする設定 */

@@ -667,7 +667,7 @@ export default function MarkdownEditor({
         body: formData,
       });
       if (!response.ok) throw new Error(String(response.status));
-      ({ path: src } = await response.json());
+      ({ path: src } = (await response.json()) as { path: string });
     } catch (error) {
       console.error(error);
       onImageSaveFailedRef.current?.();
@@ -694,7 +694,7 @@ export default function MarkdownEditor({
   };
 
   useEffect(() => {
-    startImportRef.current = startImport;
+    startImportRef.current = (file, dropPos) => void startImport(file, dropPos);
   });
 
   const closeImportDialog = () => {

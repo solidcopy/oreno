@@ -7,6 +7,7 @@ import type { MilkdownPlugin } from "@milkdown/kit/ctx";
 import { paragraphSchema } from "@milkdown/kit/preset/commonmark";
 import { defaultHandlers } from "mdast-util-to-markdown";
 import type { Handle } from "mdast-util-to-markdown";
+import type { Break } from "mdast";
 import type { RemarkPlugin } from "@milkdown/kit/transformer";
 
 /**
@@ -63,7 +64,7 @@ const remarkBrTag: MilkdownPlugin = (ctx) => async () => {
   await ctx.wait(InitReady);
   const remarkPlugin: RemarkPlugin = {
     plugin: () => (tree) => {
-      replaceBrTags(tree as MdNode, false);
+      replaceBrTags(tree, false);
     },
     options: {},
   };
@@ -79,7 +80,7 @@ const remarkBrTag: MilkdownPlugin = (ctx) => async () => {
  * 改行の書き出し処理
  * 表のセルの中と段落の末尾では <br> を出力し、それ以外は標準の処理に任せる
  */
-const stringifyBreak: Handle = (node, parent, state, info) => {
+const stringifyBreak: Handle = (node: Break, parent, state, info) => {
   if (state.stack.includes("tableCell")) return "<br>";
   if (parent?.type === "paragraph" && parent.children.at(-1) === node) {
     return "<br>";

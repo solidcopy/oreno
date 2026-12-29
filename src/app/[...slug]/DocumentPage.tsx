@@ -476,7 +476,7 @@ export default function DocumentPage({
         onToggleSidebar={sidebarState.toggle}
         saveStatus={exists ? saveStatus : "new"}
         newPageActions={{
-          onSave: handleCreate,
+          onSave: () => void handleCreate(),
           onCancel: handleCancelNew,
           disabled: creating,
         }}

@@ -67,7 +67,7 @@ export function startFileScan(): void {
     await scanOnce(state);
     // 終わってから次をセットするので、スキャンが重なることはない
     // タイマーがあってもプロセスの終了を妨げないようにする
-    setTimeout(run, SCAN_INTERVAL_MS).unref();
+    setTimeout(() => void run(), SCAN_INTERVAL_MS).unref();
   };
   void run();
 }

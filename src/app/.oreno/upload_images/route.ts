@@ -19,9 +19,14 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const formData = await request.formData();
 
+  const slugJson = formData.get("slug");
+  if (typeof slugJson !== "string") {
+    return new Response("Bad Request", { status: 400 });
+  }
+
   let slug: unknown;
   try {
-    slug = JSON.parse(String(formData.get("slug")));
+    slug = JSON.parse(slugJson);
   } catch {
     return new Response("Bad Request", { status: 400 });
   }
